@@ -1,5 +1,7 @@
 #!/bin/sh
-# Gera grifo.skill, o arquivo que se adiciona ao Claude
-cd "$(dirname "$0")/../skill" || exit 1
-rm -f ../grifo.skill
-zip -qr ../grifo.skill grifo -x '*/__pycache__/*' '*.pyc' && echo "Pronto: grifo.skill"
+# Gera dist/grifo.zip, o arquivo que se envia ao Claude
+set -e
+cd "$(dirname "$0")/../skill"
+mkdir -p ../dist; rm -f ../dist/grifo.zip
+zip -qrX ../dist/grifo.zip grifo -x '*/__pycache__/*' '*.pyc'
+echo "Pronto: dist/grifo.zip"

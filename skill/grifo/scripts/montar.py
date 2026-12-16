@@ -8,7 +8,7 @@ Uso:
 --resumo e --mapa valem para o primeiro arquivo. Para os outros, repita a opção
 com o nome do arquivo na frente: --resumo outro.md=resumo2.md
 """
-import argparse, hashlib, html, json, re, sys
+import argparse, base64, gzip, hashlib, html, json, re, sys
 from pathlib import Path
 from urllib.parse import quote, unquote
 
@@ -66,6 +66,26 @@ def ligar(resumo, src, nome):
     return out
 
 
+def embutir(assets):
+    """Põe bibliotecas e fontes dentro do modelo, para a página funcionar sem internet."""
+    b64 = lambda b: base64.b64encode(b).decode()
+    js = lambda n: (assets / "bibliotecas" / f"{n}.js").read_text("utf-8")
+    # dentro de <script>, estas sequências confundiriam o navegador
+    embutido = lambda n: re.sub(r"<(!--|/?script)", r"\\x3c\1", js(n), flags=re.I)
+    fonte = lambda arq, fam, estilo="normal": (
+        f"@font-face{{font-family:'{fam}';font-style:{estilo};font-weight:300 900;font-display:swap;"
+        f"src:url(data:font/woff2;base64,{b64((assets / 'fontes-tela' / arq).read_bytes())}) format('woff2')}}")
+    troca = {
+        "__FONTES_TELA__": fonte("figtree.woff2", "Figtree") + fonte("figtree-italico.woff2", "Figtree", "italic")
+        + fonte("jetbrains-mono.woff2", "JetBrains Mono"),
+        "__FONTS__": (assets / "fontes-pdf.json").read_text("utf-8"),
+        "__LIBS__": json.dumps({n: b64(gzip.compress(js(n).encode(), 9, mtime=0)) for n in ("mermaid", "pdfmake", "docx")}),
+        "__MARKED__": embutido("marked"), "__DOMPURIFY__": embutido("dompurify"), "__HIGHLIGHT__": embutido("highlight"),
+    }
+    modelo = (assets / "leitor.html").read_text("utf-8")
+    return re.sub("|".join(troca), lambda m: troca[m[0]], modelo)
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("arquivos", nargs="+")
@@ -94,11 +114,9 @@ def main():
         if tit < 3 and "map" not in d:
             print("  Poucos títulos: o mapa automático fica pobre. Escreva um com --mapa.")
 
-    modelo = (Path(__file__).resolve().parent.parent / "assets" / "leitor.html").read_text("utf-8")
+    modelo = embutir(Path(__file__).resolve().parent.parent / "assets")
     dados = json.dumps(docs, ensure_ascii=False).replace("<", "\\u003c")
     titulo = html.escape(x.titulo or Path(docs[0]["name"]).stem)
-    fontes = (Path(__file__).resolve().parent.parent / "assets" / "fontes-pdf.json").read_text("utf-8")
-    modelo = modelo.replace("__FONTS__", fontes)
     partes = modelo.split("__DOCS__")
     assert len(partes) == 2, "modelo danificado"
     Path(x.saida).write_text(partes[0].replace("__TITLE__", titulo) + dados + partes[1], "utf-8")

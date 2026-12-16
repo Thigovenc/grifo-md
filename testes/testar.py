@@ -1,26 +1,17 @@
 #!/usr/bin/env python3
 """Testa o Grifo em um navegador de verdade.
 
-    npm install
     pip install playwright && playwright install chromium
     python3 testes/testar.py
 
-As bibliotecas vêm de node_modules, então o teste não usa a internet. As respostas do Claude são simuladas.
+Toda a internet fica bloqueada, e o teste falha se a página tentar usá-la. As respostas do Claude são simuladas.
 """
 import asyncio, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 from playwright.async_api import async_playwright
 
 RAIZ = Path(__file__).resolve().parent.parent
-NM = RAIZ / "node_modules"
-LIBS = {
-    "marked@": NM / "marked/lib/marked.umd.js",
-    "dompurify@": NM / "dompurify/dist/purify.min.js",
-    "cdn-assets@": NM / "@highlightjs/cdn-assets/highlight.min.js",
-    "mermaid@": NM / "mermaid/dist/mermaid.min.js",
-    "pdfmake@": NM / "pdfmake/build/pdfmake.min.js",
-    "docx@": NM / "docx/dist/index.iife.js",
-}
+pedidos = []
 CLAUDE = """
 window.claude = {use: async n => n === 'sample' ? async (p, o = {}) => {
   const t = p.startsWith('Resuma') ? 'Um **teste**.\\n\\n- Existe. [ver no texto](<#trecho=95% de (teste)>)\\n- Inventado. [ver no texto](<#trecho=isto não existe>)'
@@ -50,11 +41,10 @@ async def abrir(nav, html, claude=False, largura=1280):
         await pg.add_init_script(CLAUDE)
 
     async def rota(r):
-        u = r.request.url
-        for k, arq in LIBS.items():
-            if k in u:
-                return await r.fulfill(path=arq, content_type="text/javascript")
-        await (r.abort() if u.startswith("http") else r.continue_())
+        if r.request.url.startswith("http"):
+            pedidos.append(r.request.url)
+            return await r.abort()
+        await r.continue_()
     await pg.route("**/*", rota)
     await pg.goto(html.as_uri())
     await pg.wait_for_selector("#art section")
@@ -81,6 +71,8 @@ async def main():
         pg = await abrir(nav, html)
 
         # leitura e resumo
+        confere("fontes da tela carregadas", await pg.evaluate("document.fonts.check('800 40px Figtree') && [...document.fonts].some(f => f.family.includes('Figtree') && f.status === 'loaded')"))
+        confere("diagrama desenhado", await pg.locator(".dia svg").count() == 1)
         confere("título na capa", "agendamento" in await pg.inner_text("#ttl"))
         await pg.locator("#sumB a").first.click()
         confere("resumo leva ao trecho", await pg.inner_text("mark.src") == "40 salões ativos no fim da sexta semana")
@@ -136,6 +128,7 @@ async def main():
         # celular
         pg = await abrir(nav, html, largura=390)
         confere("cabe no celular", await pg.evaluate("document.documentElement.scrollWidth") == 390)
+        confere(f"nenhum acesso à internet {pedidos[:2] or ''}", not pedidos)
         await nav.close()
     print("\nTudo certo." if not falhas else f"\n{falhas} falha(s).")
     sys.exit(bool(falhas))

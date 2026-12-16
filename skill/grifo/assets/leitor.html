@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
 <meta name="claude:search" content="Grifo: leitor e visualizador de arquivos Markdown (.md) em português. A pessoa abre, arrasta ou cola um .md e recebe uma leitura limpa com índice, busca, seções que recolhem, marcações com anotações e botões de copiar, além de um mapa mental interativo do documento. Capa amarela de marca-texto, página branca e uma cor por seção. Markdown viewer, md reader, mind map.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..8;1,400..8&family=JetBrains+Mono:wght@400..6&display=swap">
+<style>__FONTES_TELA__</style>
 <style>
 /* ideia: marca-texto. Capa amarela, página branca, uma cor por seção no índice, no texto e no mapa */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17171b);--ink:light-dark(#17171c,#f3f2ee);--soft:light-dark(#62626c,#a5a5b0);--panel:light-dark(#f4f4f2,#222228);--line:light-dark(#e4e4e0,#34343c);--sun:light-dark(#ffd63d,#f2c832);--sunink:#17171c;--card:light-dark(#fff,#1f1f25);--red:light-dark(#c9321a,#ff8f7a);--slate:light-dark(#2d45dd,#a3b3ff);--mark:light-dark(#ffe566,#6e5a00);--fs:17px;--ui:Figtree,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
@@ -237,9 +237,10 @@ dialog h2{font:800 26px var(--ui);letter-spacing:-.02em;margin:0 0 14px}dialog t
 
 <script type="application/json" id="embed">__DOCS__</script>
 <script type="application/json" id="fonts">__FONTS__</script>
-<script src="https://cdn.jsdelivr.net/npm/marked@18.4.0/lib/marked.umd.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.0/dist/purify.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js"></script>
+<script type="application/json" id="libs">__LIBS__</script>
+<script>__MARKED__</script>
+<script>__DOMPURIFY__</script>
+<script>__HIGHLIGHT__</script>
 <script>
 {
 const $=id=>document.getElementById(id),KEY='leitor-md.v1'/* nome antigo, mantido para não perder o que já foi salvo */;
@@ -303,7 +304,7 @@ const MM={startOnLoad:false,securityLevel:'strict',theme:'base',themeVariables:{
 let mmP,mmN=0;
 async function diagrams(root){
   const L=[...root.querySelectorAll('[data-mm]')];if(!L.length)return;
-  mmP??=new Promise((ok,no)=>{const s=el('script',{src:'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js',onload(){mermaid.initialize(MM);ok()},onerror:no});document.body.append(s)});
+  mmP??=lib('mermaid').then(()=>mermaid.initialize(MM));
   try{await mmP}catch{mmP=null;return}
   for(const b of L){if(!b.isConnected)continue;try{const {svg}=await mermaid.render('mm'+(++mmN),b.dataset.mm);const d=el('div',{className:'dia'});d.innerHTML=svg;b.querySelector('pre').replaceWith(d);b.querySelector('span').textContent='Diagrama'}catch{}}
 }
@@ -738,7 +739,13 @@ function blocks(root,o){
   }
   root.childNodes.forEach(c=>inline(c,{}));flush();return out;
 }
-const lib=(u,g)=>window[g]?Promise.resolve():new Promise((ok,no)=>document.body.append(el('script',{src:'https://cdn.jsdelivr.net/npm/'+u,onload:ok,onerror:()=>no({lib:1})})));
+/* bibliotecas grandes vêm comprimidas na própria página e só abrem quando são usadas */
+async function gunzip(b64){const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+async function lib(name){
+  const g={mermaid:'mermaid',pdfmake:'pdfMake',docx:'docx'}[name];if(window[g])return;
+  try{document.body.append(el('script',{textContent:new TextDecoder().decode(await gunzip(JSON.parse($('libs').textContent)[name]))}))}catch{throw{lib:1}}
+  if(!window[g])throw{lib:1};
+}
 async function svgPng(svg){
   const e=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement,[, ,w,h]=(e.getAttribute('viewBox')||'0 0 800 400').split(/[\s,]+/).map(Number);e.setAttribute('width',w);e.setAttribute('height',h);
   const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(e));await i.decode();
@@ -771,7 +778,7 @@ const clean=s=>s.replace(/[︎️​-‍⁠﻿]|[\u{1F3FB}-\u{1F3FF}]|[\u0000-\u
 let fonts,missing;
 async function pdfFonts(){
   if(fonts)return;const F=JSON.parse($('fonts').textContent),vfs={};
-  for(const k in F.gz){const b=Uint8Array.from(atob(F.gz[k]),c=>c.charCodeAt(0)),a=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));vfs[k]=btoa(s)}
+  for(const k in F.gz){const a=await gunzip(F.gz[k]);let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));vfs[k]=btoa(s)}
   const one=f=>({normal:f,bold:f,italics:f,bolditalics:f});
   pdfMake.vfs=vfs;pdfMake.fonts={Fig:{normal:'FigR.ttf',bold:'FigB.ttf',italics:'FigI.ttf',bolditalics:'FigJ.ttf'},FigX:one('FigX.ttf'),Mono:one('Mono.ttf'),Sym:one('Sym.ttf'),Emo:one('Emo.ttf')};fonts=F.cov;
 }
@@ -805,7 +812,7 @@ function pb1(L,W=483,c='#17171c'){
     }return{text:''}});
 }
 async function toPdf(m){
-  await lib('pdfmake@0.2.20/build/pdfmake.min.js','pdfMake');await pdfFonts();missing=0;
+  await lib('pdfmake');await pdfFonts();missing=0;
   const sw=m.strip.reduce((a,x)=>a+x.w,0),avail=483-3*(m.strip.length-1);let X=0;
   const heads=m.blocks.filter(b=>b.c&&b.lv<=2).length,C=[
     {...fillBox([{text:pr([{s:m.title}],{font:'FigX',fontSize:m.title.length>70?24:31}),lineHeight:1.02,characterSpacing:-.5},{text:m.info,fontSize:11,margin:[0,8,0,0]},...(m.strip.length?[{canvas:m.strip.map(x=>{const w=Math.max(3,avail*x.w/sw),r={type:'rect',x:X,y:0,w,h:9,r:Math.min(3,w/2),color:x.c};X+=w+3;return r}),margin:[0,18,0,0]}]:[])],'#ffd63d',56,34),margin:[-56,-56,-56,22]}];
@@ -823,7 +830,7 @@ async function toPdf(m){
 
 /* Word com estilos, listas e tabelas nativas */
 async function toDocx(m){
-  await lib('docx@9.5.1/dist/index.iife.js','docx');const D=docx,hex=c=>c.slice(1),starts=new Set([1]);let inst=0,c='#17171c';
+  await lib('docx');const D=docx,hex=c=>c.slice(1),starts=new Set([1]);let inst=0,c='#17171c';
   const run=(r,x={})=>r.br?new D.TextRun({break:1}):(r=>{const t=new D.TextRun({text:clean(r.s),bold:!!r.b||x.bold,italics:!!r.i,strike:!!r.del,...(r.code?{font:'Consolas',size:19,shading:{type:'clear',fill:'F1F1EE'}}:{}),...(r.hl?{shading:{type:'clear',fill:'FFE566'}}:{}),...(x.size?{size:x.size}:{}),...(x.color?{color:x.color}:{}),...(r.href?{color:'2D45DD',underline:{}}:{})});return r.href?new D.ExternalHyperlink({link:r.href,children:[t]}):t})(r);
   const runs=(R,x)=>R.map(r=>run(r,x)),no={style:'none',size:0,color:'auto'},NB={top:no,bottom:no,left:no,right:no,insideHorizontal:no,insideVertical:no};
   const cellBox=(ch,fill,W,px=240,py=160)=>new D.Table({width:{size:W,type:'dxa'},columnWidths:[W],borders:NB,rows:[new D.TableRow({children:[new D.TableCell({width:{size:W,type:'dxa'},shading:{type:'clear',fill:hex(fill)},margins:{left:px,right:px,top:py,bottom:py},children:ch})]})]});
@@ -897,7 +904,7 @@ async function expRun(){
     clearFind();let data;if(f==='md')data=new Blob([toMd(o)],{type:'text/markdown'});else{const m=await model(o);await ms0();data=f==='pdf'?await toPdf(m):f==='docx'?await toDocx(m):new Blob([toHtml(m)],{type:'text/html'})}
     const miss=f==='pdf'&&missing;msg.textContent=miss?`O PDF troca ${miss} ${miss===1?'caractere que não tem':'caracteres que não têm'} letra disponível por "?". Em Word ou HTML eles saem certos.`:window.claude?'Pronto. Confirme para salvar.':'Pronto.';
     if(await keep(`${fileName()}.${f}`,data)){if(!miss)$('exp1').close();toast(NAMES[f]+' salvo')}else if(!miss)msg.textContent='';
-  }catch(e){console.error(e);msg.textContent=e&&e.lib?'Não consegui carregar o gerador deste formato. Confira a internet e tente de novo.':'Não consegui montar este arquivo. Tente outro formato.'}
+  }catch(e){console.error(e);msg.textContent=e&&e.lib?'Este navegador não abriu o gerador deste formato. Atualize o navegador ou tente HTML.':'Não consegui montar este arquivo. Tente outro formato.'}
   exporting=false;$('exGo').disabled=false;
 }
 

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Copia de node_modules as bibliotecas e fontes que vão dentro da skill.
+# Para atualizar uma: mude a versão em package.json, rode npm install, este script e os testes.
+set -e
+cd "$(dirname "$0")/.."
+N=node_modules; B=skill/grifo/assets/bibliotecas; F=skill/grifo/assets/fontes-tela; L=skill/grifo/licencas
+mkdir -p $B $F $L
+cp $N/marked/lib/marked.umd.js $B/marked.js
+cp $N/dompurify/dist/purify.min.js $B/dompurify.js
+cp $N/@highlightjs/cdn-assets/highlight.min.js $B/highlight.js
+cp $N/mermaid/dist/mermaid.min.js $B/mermaid.js
+cp $N/pdfmake/build/pdfmake.min.js $B/pdfmake.js
+cp $N/docx/dist/index.iife.js $B/docx.js
+cp $N/marked/LICENSE $L/marked.txt
+cp $N/dompurify/LICENSE $L/dompurify.txt
+cp $N/@highlightjs/cdn-assets/LICENSE $L/highlight.txt
+cp $N/mermaid/LICENSE $L/mermaid.txt
+cp $N/pdfmake/LICENSE $L/pdfmake.txt
+cp $N/docx/LICENSE $L/docx.txt
+V=@fontsource-variable
+cp $N/$V/figtree/files/figtree-latin-wght-normal.woff2 $F/figtree.woff2
+cp $N/$V/figtree/files/figtree-latin-wght-italic.woff2 $F/figtree-italico.woff2
+cp $N/$V/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2 $F/jetbrains-mono.woff2
+chmod 644 $B/* $F/* $L/*
+echo "Bibliotecas copiadas."

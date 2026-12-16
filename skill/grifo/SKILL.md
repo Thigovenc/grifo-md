@@ -45,14 +45,16 @@ A pessoa recebeu um .md grande, muitas vezes gerado por IA, e quer entendê-lo s
 5. **Monte a página** com o script, que embute o texto sem alterá-lo:
 
    ```bash
-   python3 <pasta-da-skill>/scripts/montar.py documento.md -o leitor.html --titulo "Nome curto" --resumo resumo.md --mapa mapa.md
+   python3 ${CLAUDE_SKILL_DIR}/scripts/montar.py documento.md -o leitor.html --titulo "Nome curto" --resumo resumo.md --mapa mapa.md
    ```
+
+   `${CLAUDE_SKILL_DIR}` é a pasta desta skill. Não há nada para instalar: basta o Python 3. O script imprime só um resumo do que fez; não leia `assets/` nem a página gerada, que são grandes e não ajudam na tarefa.
 
    Deixe de fora `--resumo` ou `--mapa` se não os escreveu. Vários arquivos cabem na mesma página: liste todos e, para os que não são o primeiro, use `--resumo outro.md=resumo2.md`. Links entre os arquivos funcionam. O script avisa quando há poucos títulos.
 
 6. **Entregue.**
    - Havendo ferramenta de artifact, publique `leitor.html` a partir do arquivo, servido como `index.html`, com as capacidades `downloads` (exportar em PDF, Word, HTML ou Markdown e baixar o mapa como imagem) e `sample` (explicar um trecho, resumir e montar mapa de outros arquivos abertos na página), se existirem. A página só chama o Claude quando a pessoa clica, e o uso conta na conta de quem clicou. Sem `sample`, esses botões não aparecem e o resto funciona. O artifact nasce privado.
-   - Se a pessoa disse que o conteúdo é confidencial, ou se não houver artifact, envie o arquivo HTML. Ele abre em qualquer navegador, inclusive para exportar, mas precisa de internet para carregar a formatação. Os botões que usam o Claude não aparecem.
+   - Se a pessoa disse que o conteúdo é confidencial, ou se não houver artifact, envie o arquivo HTML. Ele abre em qualquer navegador, inclusive para exportar e sem internet, porque as bibliotecas e fontes já vão dentro dele. Os botões que usam o Claude não aparecem.
 
 7. **Responda em poucas linhas:** o ponto principal do documento, algo que mereça atenção (contradição, prazo, lacuna) e que há leitura e mapa na página. Não repita o resumo inteiro nem liste as funções.
 

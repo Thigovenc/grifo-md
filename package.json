@@ -1,13 +1,15 @@
 {
   "name": "grifo-md",
   "private": true,
-  "description": "Bibliotecas usadas só nos testes. O Grifo não precisa de instalação.",
+  "description": "Pinned sources for the libraries bundled in skill/grifo/assets. Grifo itself needs no install.",
   "devDependencies": {
     "@highlightjs/cdn-assets": "11.11.1",
     "docx": "9.5.1",
     "dompurify": "3.5.0",
     "marked": "18.4.0",
     "mermaid": "11.4.1",
-    "pdfmake": "0.2.20"
+    "pdfmake": "0.2.20",
+    "@fontsource-variable/figtree": "5.3.1",
+    "@fontsource-variable/jetbrains-mono": "5.3.1"
   }
 }
