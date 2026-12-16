@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""Monta o leitor com um ou mais .md embutidos.
+
+Uso:
+  python3 montar.py arquivo.md [outro.md ...] -o leitor.html
+      [--titulo "Nome da página"] [--resumo resumo.md] [--mapa mapa.md]
+
+--resumo e --mapa valem para o primeiro arquivo. Para os outros, repita a opção
+com o nome do arquivo na frente: --resumo outro.md=resumo2.md
+"""
+import argparse, hashlib, html, json, re, sys
+from pathlib import Path
+from urllib.parse import quote, unquote
+
+
+def ler(p):
+    p = Path(p)
+    if not p.is_file():
+        sys.exit(f"Arquivo não encontrado: {p}")
+    b = p.read_bytes()
+    for enc in ("utf-8-sig", "utf-16" if b[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8", "cp1252"):
+        try:
+            return b.decode(enc).replace("\r\n", "\n")
+        except UnicodeDecodeError:
+            pass
+    return b.decode("utf-8", "replace")
+
+
+def por_doc(opcoes, arquivos, rotulo):
+    nomes, out = [Path(a).name for a in arquivos], {}
+    for o in opcoes:
+        alvo, sep, caminho = o.partition("=")
+        if not sep:
+            alvo, caminho = nomes[0], o
+        if alvo not in nomes:
+            sys.exit(f"--{rotulo}: '{alvo}' não é um dos arquivos informados ({', '.join(nomes)})")
+        out[alvo] = ler(caminho)
+    return out
+
+
+def simples(t):
+    """Texto como aparece na página: sem marcas de Markdown, espaços juntos, minúsculas."""
+    t = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", t)
+    t = re.sub(r"^\s*(?:#{1,6}|>+|[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?", "", t, flags=re.M)
+    t = re.sub(r"[*_`~|\\]", " ", html.unescape(t))
+    return re.sub(r"\s+", "", t).lower()
+
+
+def ligar(resumo, src, nome):
+    """Confere se cada trecho citado existe no documento e prepara o link."""
+    base, faltam, n = simples(src), [], 0
+
+    def troca(m):
+        nonlocal n
+        n += 1
+        q = unquote(m[1]) if re.search(r"%[0-9A-Fa-f]{2}", m[1]) else m[1]
+        if not simples(q) or simples(q) not in base:
+            faltam.append(q)
+        return f"](#trecho={quote(re.sub(r'[*_`~]', '', q), safe='')})"
+
+    out = re.sub(r"\]\(<#trecho=([^>]*)>\)", troca, resumo)
+    if faltam:
+        sys.exit(f"Resumo de {nome}: estes trechos não estão no documento. Copie o texto exato ou corrija o item:\n  - "
+                 + "\n  - ".join(faltam))
+    print(f"Resumo de {nome}: {n} trechos conferidos no documento")
+    return out
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument("arquivos", nargs="+")
+    a.add_argument("-o", "--saida", default="leitor.html")
+    a.add_argument("--titulo")
+    a.add_argument("--resumo", action="append", default=[])
+    a.add_argument("--mapa", action="append", default=[])
+    x = a.parse_args()
+    res, mapa = por_doc(x.resumo, x.arquivos, "resumo"), por_doc(x.mapa, x.arquivos, "mapa")
+
+    docs = []
+    for f in x.arquivos:
+        src, nome = ler(f), Path(f).name
+        if not src.strip():
+            sys.exit(f"Arquivo vazio: {f}")
+        d = {"id": "e" + hashlib.sha256((nome + "\0" + src).encode()).hexdigest()[:12], "name": nome, "src": src}
+        if nome in res:
+            d["summary"] = ligar(res[nome], src, nome)
+        if nome in mapa:
+            d["map"] = mapa[nome]
+        docs.append(d)
+        tit = len(re.findall(r"^#{1,6}\s+\S", re.sub(r"^(```|~~~).*?^\1", "", src, flags=re.S | re.M), re.M))
+        itens = len(re.findall(r"^\s*(?:[-*+]|\d+[.)])\s+\S", src, re.M))
+        palavras = len(re.findall(r"\w+", src))
+        print(f"{nome}: {palavras} palavras, {tit} títulos, {itens} itens de lista")
+        if tit < 3 and "map" not in d:
+            print("  Poucos títulos: o mapa automático fica pobre. Escreva um com --mapa.")
+
+    modelo = (Path(__file__).resolve().parent.parent / "assets" / "leitor.html").read_text("utf-8")
+    dados = json.dumps(docs, ensure_ascii=False).replace("<", "\\u003c")
+    titulo = html.escape(x.titulo or Path(docs[0]["name"]).stem)
+    fontes = (Path(__file__).resolve().parent.parent / "assets" / "fontes-pdf.json").read_text("utf-8")
+    modelo = modelo.replace("__FONTS__", fontes)
+    partes = modelo.split("__DOCS__")
+    assert len(partes) == 2, "modelo danificado"
+    Path(x.saida).write_text(partes[0].replace("__TITLE__", titulo) + dados + partes[1], "utf-8")
+    print(f"Pronto: {Path(x.saida).resolve()}")
+
+
+if __name__ == "__main__":
+    main()
