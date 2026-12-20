@@ -11,13 +11,16 @@ So much arrives as `.md` now: AI answers, plans, documentation. Grifo turns that
 ## What it does
 
 - **Clean reading:** outline, search, collapsible sections and light or dark theme.
-- **Mind map:** built from the headings and lists, with search and a focus mode for a single branch.
+- **Mind map:** built from headings, lists, tables and code blocks, with search and a focus mode for a single branch.
+- **System diagram:** for technical documents, a system design view of services, databases, queues, gateways and external APIs, with arrows for calls and events. Every component is backed by a passage from the document, so nothing is invented. Copy it as Mermaid or export it as an image.
 - **Highlights:** select any passage to highlight it, add a note or copy it.
 - **Easy copying:** every section, table and code block has its own button and keeps its formatting.
 - **Export:** PDF, Word, HTML or Markdown, with the summary, highlights and mind map if you want them.
 - **With Claude:** a summary that links to the original passages, plain-language explanations and a mind map organized by topic.
 
 ![A document's mind map, organized by section](docs/imagens/mapa.png)
+
+![System diagram of an order platform, with clients, gateway, services, database, cache, Kafka and external APIs](docs/imagens/sistema.png)
 
 ## Install the skill in Claude
 
@@ -58,7 +61,9 @@ If you already uploaded the skill to your Claude account, recent versions of Cla
 python3 skill/grifo/scripts/montar.py document.md -o page.html
 ```
 
-Use `--resumo` and `--mapa` to add a summary and a mind map written in Markdown. The script checks that every passage quoted in the summary exists in the document, and stops if one does not.
+Use `--resumo` and `--mapa` to add a summary and a mind map written in Markdown, and `--arquitetura` to add a system diagram written in JSON (see `exemplos/plataforma-de-pedidos.arquitetura.json`). The script checks that every passage quoted in the summary, and every component in the diagram, exists in the document, and stops if one does not.
+
+If a document contains a `docker-compose` file, the page builds the system diagram from it on its own.
 
 ## Works offline
 
@@ -69,7 +74,7 @@ The exception is the Claude features. They run only when you click them, and the
 | Feature | In the browser | Published in Claude |
 |---|---|---|
 | Reading, mind map, highlights and export | Yes | Yes |
-| Summarize, explain and map with Claude | No | Yes, using the account of whoever clicks |
+| Summarize, explain, map and draw the system with Claude | No | Yes, using the account of whoever clicks |
 
 ## Known limits
 

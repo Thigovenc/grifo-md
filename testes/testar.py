@@ -13,11 +13,17 @@ from playwright.async_api import async_playwright
 RAIZ = Path(__file__).resolve().parent.parent
 pedidos = []
 CLAUDE = """
-window.claude = {use: async n => n === 'sample' ? async (p, o = {}) => {
+const amostra = async (p, o = {}) => {
   const t = p.startsWith('Resuma') ? 'Um **teste**.\\n\\n- Existe. [ver no texto](<#trecho=95% de (teste)>)\\n- Inventado. [ver no texto](<#trecho=isto não existe>)'
     : p.startsWith('Explique') ? 'Explicação simples.' : '# Tema\\n## Um\\n- a\\n## Dois\\n- b';
   o.onText?.({text: t, delta: t}); return {text: t, truncated: false};
-} : null}
+};
+amostra.json = async () => ({nodes: [
+  {id: 'api', name: 'API', type: 'service', trecho: 'Texto com 95% de (teste)'},
+  {id: 'db', name: 'Banco', type: 'database', trecho: 'e mais palavras'},
+  {id: 'x', name: 'Inventado', type: 'service', trecho: 'componente que não existe'}],
+  edges: [{from: 'api', to: 'db', label: 'grava'}, {from: 'api', to: 'x'}]});
+window.claude = {use: async n => n === 'sample' ? amostra : null}
 """
 SELECIONAR = """([a, b]) => {
   const acha = q => { const w = document.createTreeWalker(document.querySelector('#art'), 4); while (w.nextNode()) { const i = w.currentNode.data.indexOf(q); if (i >= 0) return [w.currentNode, i]; } };
@@ -57,14 +63,21 @@ async def main():
     ex = RAIZ / "exemplos"
     montar = [sys.executable, str(RAIZ / "skill/grifo/scripts/montar.py")]
     html = tmp / "grifo.html"
-    subprocess.run([*montar, str(ex / "plano-de-lancamento.md"), str(ex / "teste-de-formatos.md"), "-o", str(html),
-                    "--resumo", str(ex / "plano-de-lancamento.resumo.md")], check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([*montar, str(ex / "plano-de-lancamento.md"), str(ex / "teste-de-formatos.md"), str(ex / "plataforma-de-pedidos.md"),
+                    "-o", str(html), "--resumo", str(ex / "plano-de-lancamento.resumo.md"),
+                    "--arquitetura", "plataforma-de-pedidos.md=" + str(ex / "plataforma-de-pedidos.arquitetura.json")], check=True, stdout=subprocess.DEVNULL)
+    arq_ruim = tmp / "arq.json"
+    arq_ruim.write_text('{"nodes":[{"id":"a","name":"A","type":"service","trecho":"cria pedidos"},{"id":"b","name":"B","type":"service","trecho":"serviço que não existe"}],"edges":[]}', "utf-8")
+    r = subprocess.run([*montar, str(ex / "plataforma-de-pedidos.md"), "-o", str(tmp / "y.html"), "--arquitetura", str(arq_ruim)], capture_output=True)
+    confere("montar.py recusa componente sem trecho no texto", r.returncode != 0 and b"b: trecho" in r.stderr)
+    compose = tmp / "compose.md"
+    compose.write_text("# Local\n\n```yaml\nservices:\n  api:\n    build: .\n    depends_on: [db, cache]\n  db:\n    image: postgres:16\n  cache:\n    image: redis:7\n```\n", "utf-8")
     ruim = tmp / "ruim.md"
     ruim.write_text("- x [v](<#trecho=frase inventada>)", "utf-8")
     r = subprocess.run([*montar, str(ex / "plano-de-lancamento.md"), "-o", str(tmp / "x.html"), "--resumo", str(ruim)], capture_output=True)
     confere("montar.py recusa citação inventada", r.returncode != 0)
     corrido = tmp / "corrido.md"
-    corrido.write_text("<script>window.INVADIU=1</script><img src=x onerror=\"window.INVADIU=1\">\n\n" + "Texto com 95% de (teste) e mais palavras. " * 30, "utf-8")
+    corrido.write_text("<script>window.INVADIU=1</script><img src=x onerror=\"window.INVADIU=1\">\n\n" + "Texto com 95% de (teste) e mais palavras. " * 30 + "\n\nA API grava no banco de dados, publica na fila e o worker lê do cache pelo gateway.", "utf-8")
 
     async with async_playwright() as p:
         nav = await p.chromium.launch()
@@ -97,6 +110,30 @@ async def main():
         await pg.click('g[aria-label="Riscos"]'); await pg.click("#pfo")
         confere("foco em um ramo", await pg.locator("g[data-n]").count() == 7)
 
+        # sistema
+        confere("sem aba Sistema em documento não técnico", not await pg.is_visible("#varq"))
+        await pg.click("#docs li:nth-child(3) .d"); await pg.wait_for_timeout(400); await pg.click("#varq"); await pg.wait_for_timeout(400)
+        confere("diagrama do sistema com 13 componentes", await pg.locator("#ag g[data-a]").count() == 13)
+        await pg.click('#ag g[aria-label^="Serviço de pedidos"]'); await pg.wait_for_timeout(200)
+        confere("painel mostra as ligações", "gRPC" in await pg.inner_text("#apb"))
+        await pg.click("#apgo"); await pg.wait_for_timeout(300)
+        confere("componente leva ao trecho", await pg.inner_text("mark.src") == "cria pedidos e grava no PostgreSQL")
+        await pg.click("#varq"); await pg.click("#amer"); await pg.wait_for_timeout(200)
+        mer = await pg.evaluate("navigator.clipboard.readText()")
+        confere("copia o diagrama em Mermaid", mer.startswith("```mermaid\nflowchart LR") and "-.->" in mer)
+        await pg.click("[data-view=map]"); await pg.click('[data-lv="99"]')
+        confere("mapa inclui tabela e código", await pg.locator('#g g[aria-label^="Tabela: Decisão"]').count() == 1 and await pg.locator('#g g[aria-label^="Código yaml"]').count() == 1)
+        await pg.click("#export"); await pg.click("#exF [value=pdf]")
+        async with pg.expect_download(timeout=60000) as d:
+            await pg.click("#exGo")
+        arq = tmp / "sistema.pdf"; await (await d.value).save_as(arq)
+        confere("PDF com o diagrama do sistema", b"Diagrama do sistema" in arq.read_bytes() or arq.stat().st_size > 60000)
+        if await pg.is_visible("#exNo"):
+            await pg.click("#exNo")
+        await pg.set_input_files("#file", str(compose)); await pg.wait_for_timeout(500); await pg.click("#varq"); await pg.wait_for_timeout(300)
+        confere("diagrama sai do docker-compose", await pg.locator("#ag g[data-a]").count() == 3 and "docker-compose" in await pg.inner_text("#anote"))
+        await pg.click("[data-view=read]")
+
         # exportação, fora do Claude
         for doc in (1, 2):
             await pg.click(f"#docs li:nth-child({doc}) .d"); await pg.wait_for_timeout(400)
@@ -124,6 +161,8 @@ async def main():
         confere("só vira link a citação que existe", await pg.locator("#sumB a").count() == 1)
         await pg.click("[data-view=map]"); await pg.click("#aimap"); await pg.wait_for_timeout(400)
         confere("mapa montado pelo Claude", await pg.locator("g[data-n]").count() == 5)
+        await pg.click("#varq"); await pg.click("#aigo"); await pg.wait_for_timeout(500)
+        confere("Claude monta o sistema e o inventado sai", await pg.locator("#ag g[data-a]").count() == 2 and "1 componente foi descartado" in await pg.inner_text("#anote"))
 
         # celular
         pg = await abrir(nav, html, largura=390)

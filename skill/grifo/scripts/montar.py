@@ -3,9 +3,9 @@
 
 Uso:
   python3 montar.py arquivo.md [outro.md ...] -o leitor.html
-      [--titulo "Nome da página"] [--resumo resumo.md] [--mapa mapa.md]
+      [--titulo "Nome da página"] [--resumo resumo.md] [--mapa mapa.md] [--arquitetura arquitetura.json]
 
---resumo e --mapa valem para o primeiro arquivo. Para os outros, repita a opção
+--resumo, --mapa e --arquitetura valem para o primeiro arquivo. Para os outros, repita a opção
 com o nome do arquivo na frente: --resumo outro.md=resumo2.md
 """
 import argparse, base64, gzip, hashlib, html, json, re, sys
@@ -86,6 +86,40 @@ def embutir(assets):
     return re.sub("|".join(troca), lambda m: troca[m[0]], modelo)
 
 
+TIPOS = {"client", "gateway", "service", "worker", "database", "cache", "queue", "storage", "external"}
+
+
+def arquitetura(texto, src, nome):
+    """Confere o diagrama do sistema: tipos válidos, ligações entre componentes que existem e um trecho real do documento para cada componente."""
+    try:
+        a = json.loads(texto)
+    except json.JSONDecodeError as e:
+        sys.exit(f"Arquitetura de {nome}: JSON inválido ({e})")
+    nos = a.get("nodes") if isinstance(a, dict) else None
+    if not isinstance(nos, list) or len(nos) < 2:
+        sys.exit(f'Arquitetura de {nome}: "nodes" precisa ter pelo menos 2 componentes')
+    base, ids, erros = simples(src), set(), []
+    for n in nos:
+        i = n.get("id") if isinstance(n, dict) else None
+        if not i or i in ids:
+            erros.append(f"id ausente ou repetido: {i!r}")
+            continue
+        ids.add(i)
+        if n.get("type") not in TIPOS:
+            erros.append(f"{i}: type deve ser um de {', '.join(sorted(TIPOS))}")
+        t = str(n.get("trecho") or "")
+        if not simples(t) or simples(t) not in base:
+            erros.append(f"{i}: trecho não está no documento: {t!r}")
+    arestas = a.get("edges") or []
+    for e in arestas:
+        if not isinstance(e, dict) or e.get("from") not in ids or e.get("to") not in ids:
+            erros.append(f"ligação entre componentes que não existem: {e!r}")
+    if erros:
+        sys.exit(f"Arquitetura de {nome}: corrija e rode de novo. Se um trecho não existe, confira se o componente está mesmo no texto.\n  - " + "\n  - ".join(erros))
+    print(f"Arquitetura de {nome}: {len(nos)} componentes e {len(arestas)} ligações conferidos")
+    return a
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument("arquivos", nargs="+")
@@ -93,8 +127,10 @@ def main():
     a.add_argument("--titulo")
     a.add_argument("--resumo", action="append", default=[])
     a.add_argument("--mapa", action="append", default=[])
+    a.add_argument("--arquitetura", action="append", default=[])
     x = a.parse_args()
     res, mapa = por_doc(x.resumo, x.arquivos, "resumo"), por_doc(x.mapa, x.arquivos, "mapa")
+    arq = por_doc(x.arquitetura, x.arquivos, "arquitetura")
 
     docs = []
     for f in x.arquivos:
@@ -104,6 +140,8 @@ def main():
         d = {"id": "e" + hashlib.sha256((nome + "\0" + src).encode()).hexdigest()[:12], "name": nome, "src": src}
         if nome in res:
             d["summary"] = ligar(res[nome], src, nome)
+        if nome in arq:
+            d["arch"] = arquitetura(arq[nome], src, nome)
         if nome in mapa:
             d["map"] = mapa[nome]
         docs.append(d)

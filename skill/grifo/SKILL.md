@@ -1,6 +1,6 @@
 ---
 name: grifo
-description: Grifo. Transforma arquivos Markdown (.md) em uma página de leitura com resumo ligado aos trechos originais, índice, busca, marcações com anotações, botões de copiar e mapa mental interativo. Use sempre que a pessoa enviar ou colar um .md longo e quiser ler melhor, visualizar, entender, organizar, resumir ou ver como mapa mental, mesmo sem citar a skill. Exemplos - "abre esse md", "tá difícil de ler", "faz um mapa mental disso", "deixa esse markdown mais bonito", "make this markdown readable". Não use para escrever um .md novo, corrigir o texto de um .md ou converter para Word ou PDF.
+description: Grifo. Transforma arquivos Markdown (.md) em uma página de leitura com resumo ligado aos trechos originais, diagrama do sistema para documentos técnicos, índice, busca, marcações com anotações, botões de copiar e mapa mental interativo. Use sempre que a pessoa enviar ou colar um .md longo e quiser ler melhor, visualizar, entender, organizar, resumir ou ver como mapa mental, mesmo sem citar a skill. Exemplos - "abre esse md", "tá difícil de ler", "faz um mapa mental disso", "deixa esse markdown mais bonito", "make this markdown readable". Não use para escrever um .md novo, corrigir o texto de um .md ou converter para Word ou PDF.
 ---
 
 # Grifo
@@ -29,7 +29,7 @@ A pessoa recebeu um .md grande, muitas vezes gerado por IA, e quer entendê-lo s
 
    Pule o resumo se o documento tiver menos de umas 200 palavras ou se a pessoa não quiser.
 
-4. **Decida sobre o mapa.** A página monta o mapa sozinha a partir dos títulos e das listas, e isso basta para a maioria dos arquivos. Escreva um `mapa.md` só quando o automático ficaria ruim: texto corrido com poucos títulos, títulos genéricos ("Parte 1", "Seção 2") ou um pedido de mapa por tema. Formato:
+4. **Decida sobre o mapa.** A página monta o mapa sozinha a partir dos títulos, listas, tabelas e blocos de código, e isso basta para a maioria dos arquivos. Escreva um `mapa.md` só quando o automático ficaria ruim: texto corrido com poucos títulos, títulos genéricos ("Parte 1", "Seção 2") ou um pedido de mapa por tema. Formato:
 
    ```markdown
    # Tema central
@@ -42,21 +42,38 @@ A pessoa recebeu um .md grande, muitas vezes gerado por IA, e quer entendê-lo s
 
    Use de 3 a 7 ramos e rótulos de até 6 palavras. Quando um ramo corresponder a um título do documento, repita o título exatamente: é assim que o botão "Ler no texto" encontra o trecho.
 
-5. **Monte a página** com o script, que embute o texto sem alterá-lo:
+5. **Documento técnico? Desenhe o sistema.** Quando o texto descreve um sistema (serviços, APIs, bancos, filas, workers, integrações, infraestrutura ou código que os mostra), escreva `arquitetura.json`. A página o mostra na aba "Sistema" como um diagrama de system design: quem chama quem, de onde vêm e para onde vão os dados. Quem lê é gente de produto e dev, então a precisão vale mais que a beleza.
+
+   ```json
+   {"nodes": [
+      {"id": "gateway", "name": "API Gateway", "type": "gateway", "tech": "Kong", "desc": "Autentica e encaminha as chamadas.", "trecho": "autentica e encaminha as chamadas"},
+      {"id": "pedidos", "name": "Serviço de pedidos", "type": "service", "tech": "Node.js", "desc": "Cria pedidos e grava no banco.", "trecho": "cria pedidos e grava no PostgreSQL"}],
+    "edges": [{"from": "gateway", "to": "pedidos", "label": "REST", "async": false}]}
+   ```
+
+   - `type`: client, gateway, service, worker, database, cache, queue, storage ou external.
+   - Inclua só o que o documento cita. Nada de componentes "que todo sistema tem" (load balancer, CDN, logs) se o texto não falar deles.
+   - `trecho`: de 3 a 12 palavras copiadas exatamente do texto ou do código que mostram o componente. O script confere cada um e para se algum não existir.
+   - `edges`: só ligações que o texto descreve ou que o código mostra. A direção vai de quem chama para quem é chamado; com filas, do produtor para a fila e da fila para o consumidor. `label` com o protocolo ou a ação em até 4 palavras (REST, gRPC, publica pedido.criado). `async: true` para eventos e filas.
+   - `tech` só quando o texto diz a tecnologia. `desc` em até 15 palavras.
+
+   Se o único material for um docker-compose, pode pular este passo: a página monta o diagrama sozinha a partir dele. Escreva o JSON quando o texto disser mais que o compose (protocolos, eventos, sistemas externos).
+
+6. **Monte a página** com o script, que embute o texto sem alterá-lo:
 
    ```bash
-   python3 ${CLAUDE_SKILL_DIR}/scripts/montar.py documento.md -o leitor.html --titulo "Nome curto" --resumo resumo.md --mapa mapa.md
+   python3 ${CLAUDE_SKILL_DIR}/scripts/montar.py documento.md -o leitor.html --titulo "Nome curto" --resumo resumo.md --mapa mapa.md --arquitetura arquitetura.json
    ```
 
    `${CLAUDE_SKILL_DIR}` é a pasta desta skill. Não há nada para instalar: basta o Python 3. O script imprime só um resumo do que fez; não leia `assets/` nem a página gerada, que são grandes e não ajudam na tarefa.
 
-   Deixe de fora `--resumo` ou `--mapa` se não os escreveu. Vários arquivos cabem na mesma página: liste todos e, para os que não são o primeiro, use `--resumo outro.md=resumo2.md`. Links entre os arquivos funcionam. O script avisa quando há poucos títulos.
+   Deixe de fora `--resumo`, `--mapa` ou `--arquitetura` se não os escreveu. Vários arquivos cabem na mesma página: liste todos e, para os que não são o primeiro, use `--resumo outro.md=resumo2.md`. Links entre os arquivos funcionam. O script avisa quando há poucos títulos.
 
-6. **Entregue.**
+7. **Entregue.**
    - Havendo ferramenta de artifact, publique `leitor.html` a partir do arquivo, servido como `index.html`, com as capacidades `downloads` (exportar em PDF, Word, HTML ou Markdown e baixar o mapa como imagem) e `sample` (explicar um trecho, resumir e montar mapa de outros arquivos abertos na página), se existirem. A página só chama o Claude quando a pessoa clica, e o uso conta na conta de quem clicou. Sem `sample`, esses botões não aparecem e o resto funciona. O artifact nasce privado.
    - Se a pessoa disse que o conteúdo é confidencial, ou se não houver artifact, envie o arquivo HTML. Ele abre em qualquer navegador, inclusive para exportar e sem internet, porque as bibliotecas e fontes já vão dentro dele. Os botões que usam o Claude não aparecem.
 
-7. **Responda em poucas linhas:** o ponto principal do documento, algo que mereça atenção (contradição, prazo, lacuna) e que há leitura e mapa na página. Não repita o resumo inteiro nem liste as funções.
+8. **Responda em poucas linhas:** o ponto principal do documento, algo que mereça atenção (contradição, prazo, lacuna, um serviço sem dono ou uma dependência que o texto não explica) e que há leitura, mapa e, se fez, o diagrama do sistema na página. Não repita o resumo inteiro nem liste as funções.
 
 ## Ajustes
 
