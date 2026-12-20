@@ -6,18 +6,18 @@ So much arrives as `.md` now: AI answers, plans, documentation. Grifo turns that
 
 *Grifo* is Portuguese for both "highlight" and "griffin". The interface is in Portuguese for now.
 
-![Grifo's reading view, with a yellow cover, a color-coded outline and a summary](docs/imagens/leitura.png)
+![Grifo's reading view, with its outline and a summary](docs/imagens/leitura.png)
 
 ## What it does
 
-- **Clean reading:** cover, outline, search, collapsible sections and one color per section.
+- **Clean reading:** outline, search, collapsible sections and light or dark theme.
 - **Mind map:** built from the headings and lists, with search and a focus mode for a single branch.
 - **Highlights:** select any passage to highlight it, add a note or copy it.
 - **Easy copying:** every section, table and code block has its own button and keeps its formatting.
 - **Export:** PDF, Word, HTML or Markdown, with the summary, highlights and mind map if you want them.
 - **With Claude:** a summary that links to the original passages, plain-language explanations and a mind map organized by topic.
 
-![A document's mind map, with one color per branch](docs/imagens/mapa.png)
+![A document's mind map, organized by section](docs/imagens/mapa.png)
 
 ## Install the skill in Claude
 
