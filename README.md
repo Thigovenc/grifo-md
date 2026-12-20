@@ -2,29 +2,30 @@
 
 Read, understand and highlight huge Markdown files.
 
-So much arrives as `.md` now: AI answers, plans, documentation. Grifo turns that file into a page that is pleasant to read, with an outline, search, a mind map and export. It works as a skill for Claude and as a single HTML file in your browser.
+So much arrives as `.md` now: AI answers, specs, plans, architecture docs. Grifo turns that file into a page that is pleasant to read, with a summary that links back to the text, a mind map, a hand-drawn system diagram for technical documents, highlights and export to PDF or Word. It works as a skill for Claude and as a single HTML file that opens offline in any browser.
 
 *Grifo* is Portuguese for both "highlight" and "griffin". The interface is in Portuguese for now.
 
-![Grifo's reading view, with its outline and a summary](docs/imagens/leitura.png)
+![Grifo's reading view: outline on the left, document title and a summary written by Claude](docs/imagens/leitura.png)
 
 ## What it does
 
-- **Clean reading:** outline, search, collapsible sections and light or dark theme.
-- **Mind map:** built from headings, lists, tables and code blocks, with search and a focus mode for a single branch.
-- **System diagram:** for technical documents, a hand-drawn, whiteboard-style system design of services, databases, queues, gateways and external APIs, with arrows for calls and events and sticky notes for risks and open questions. Every component is backed by a passage from the document, so nothing is invented. Copy it as Mermaid or export it as an image.
-- **Highlights:** select any passage to highlight it, add a note or copy it.
-- **Easy copying:** every section, table and code block has its own button and keeps its formatting.
-- **Export:** PDF, Word, HTML or Markdown, with the summary, highlights and mind map if you want them.
-- **With Claude:** a summary that links to the original passages, plain-language explanations and a mind map organized by topic.
+| | |
+|---|---|
+| **Summary you can check.** Claude summarizes the document, and every point has a "ver no texto" link that jumps to and highlights the exact passage it came from. Quotes that do not exist in the document are rejected. | ![A summary link highlighting the original passage in the text](docs/imagens/ver-no-texto.png) |
+| **System diagram.** For technical documents, a hand-drawn, whiteboard-style system design: services, gateways, databases, queues and external APIs, with arrows for calls and events and sticky notes for risks. Click a component to see what it calls, what calls it and the passage that backs it. Copy it as Mermaid or save it as an image. | ![System diagram with the panel of a selected component](docs/imagens/sistema-detalhe.png) |
+| **Mind map.** Built from headings, lists, tables and code blocks, with search, levels and a focus mode for a single branch. Claude can also build one by topic. | ![Mind map of a launch plan](docs/imagens/mapa.png) |
+| **Highlights and notes.** Select any passage to highlight it, add a note, copy it or ask Claude to explain it in plain words. Copy all highlights at once, grouped by section. | ![A highlighted passage with a note being written](docs/imagens/marcacoes.png) |
+| **Export.** PDF, Word, HTML or Markdown, with the summary, highlights, mind map and system diagram if you want them. | ![Export dialog with format and content options](docs/imagens/exportar.png) |
+| **Light and dark.** A theme button switches between automatic, light and dark. Works on phones too. | ![System diagram in dark theme](docs/imagens/tema-escuro.png) |
 
-![A document's mind map, organized by section](docs/imagens/mapa.png)
+Also: outline, search, collapsible sections, copy buttons on every section, table and code block, edits that survive a reload, and several documents open at once.
 
-![System diagram of an order platform, with clients, gateway, services, database, cache, Kafka and external APIs](docs/imagens/sistema.png)
+<p align="center"><img src="docs/imagens/celular.png" width="300" alt="System diagram on a phone"></p>
 
 ## Example
 
-[`exemplos/como-funciona-o-spotify.md`](exemplos/como-funciona-o-spotify.md) describes Spotify's architecture from public engineering posts. Running the skill on it produces a summary linked to the original passages and this system diagram, where every component and note quotes the document:
+[`exemplos/como-funciona-o-spotify.md`](exemplos/como-funciona-o-spotify.md) describes Spotify's architecture from public engineering posts. Running the skill on it produces a summary linked to the original passages and this system diagram, where every component and sticky note quotes the document:
 
 ![Hand-drawn system diagram of Spotify: apps, gRPC edge, microservices, CDN, Pub/Sub, data pipelines and storage](docs/imagens/spotify-sistema.png)
 
