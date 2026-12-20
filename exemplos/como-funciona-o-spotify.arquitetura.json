@@ -1,0 +1,44 @@
+{
+  "nodes": [
+    {"id": "app", "name": "Apps do Spotify", "type": "client", "tech": "celular, desktop, web, TV", "desc": "Pedem controle ao backend, baixam áudio das CDNs e enviam eventos.", "trecho": "celular, desktop, web, TV e carro"},
+    {"id": "envoy", "name": "Borda gRPC", "type": "gateway", "tech": "Envoy", "desc": "Entrada das chamadas gRPC para os serviços.", "trecho": "passou a usar o Envoy no lugar de soluções caseiras"},
+    {"id": "servicos", "name": "Microsserviços", "type": "service", "tech": "Java, Apollo", "desc": "Mais de mil serviços, cada um de um squad, em Kubernetes.", "trecho": "distribuídas por mais de mil microsserviços"},
+    {"id": "contas", "name": "Serviço de contas", "type": "service", "tech": "REST", "desc": "Usuários e assinaturas.", "trecho": "guarda usuários e assinaturas"},
+    {"id": "playlists", "name": "Serviço de playlists", "type": "service", "tech": "", "desc": "Playlists de cada usuário.", "trecho": "guarda as playlists de cada usuário"},
+    {"id": "ups", "name": "Personalização (UPS)", "type": "service", "tech": "", "desc": "Perfil de gosto de cada usuário.", "trecho": "guarda o perfil de gosto de cada usuário"},
+    {"id": "padlock", "name": "Padlock", "type": "service", "tech": "", "desc": "Chaves por usuário para criptografar dados pessoais.", "trecho": "serviço de gestão de chaves que guarda os chaveiros de todos os usuários"},
+    {"id": "cassandra", "name": "Cassandra", "type": "database", "tech": "100+ clusters", "desc": "Contas, playlists e personalização.", "trecho": "mais de 100 clusters de Cassandra em produção"},
+    {"id": "bigtable", "name": "Bigtable", "type": "database", "tech": "", "desc": "Usado por serviços e entre jobs do Dataflow.", "trecho": "armazenamento intermediário entre jobs do Dataflow"},
+    {"id": "cdn", "name": "CDN de áudio", "type": "external", "tech": "Akamai, AWS, Fastly", "desc": "Entrega os arquivos de áudio perto do usuário.", "trecho": "com Akamai e AWS para o conteúdo crítico"},
+    {"id": "pubsub", "name": "Cloud Pub/Sub", "type": "queue", "tech": "um tópico por evento", "desc": "Recebe todos os eventos. Substituiu o Kafka.", "trecho": "todos os eventos são publicados no Cloud Pub/Sub"},
+    {"id": "etl", "name": "ETL de eventos", "type": "worker", "tech": "", "desc": "Agrupa por hora, remove duplicados e grava.", "trecho": "agrupa em lotes por hora, remove duplicados e entrega no Cloud Storage"},
+    {"id": "gcs", "name": "Cloud Storage", "type": "storage", "tech": "", "desc": "Eventos em lotes por hora.", "trecho": "guarda os eventos em lotes por hora"},
+    {"id": "scio", "name": "Pipelines de dados", "type": "worker", "tech": "Scio no Dataflow", "desc": "Recomendações, relatórios e Wrapped.", "trecho": "a maior parte dos pipelines de dados é escrita em Scio"},
+    {"id": "bigquery", "name": "BigQuery", "type": "database", "tech": "", "desc": "Consultas de analistas e cientistas de dados.", "trecho": "onde analistas e cientistas de dados consultam os eventos"}
+  ],
+  "edges": [
+    {"from": "app", "to": "envoy", "label": "gRPC"},
+    {"from": "app", "to": "cdn", "label": "pedaços de áudio"},
+    {"from": "app", "to": "pubsub", "label": "play, pause, skip", "async": true},
+    {"from": "envoy", "to": "servicos", "label": "gRPC"},
+    {"from": "servicos", "to": "contas", "label": "gRPC"},
+    {"from": "servicos", "to": "playlists", "label": "gRPC"},
+    {"from": "servicos", "to": "ups", "label": "gRPC"},
+    {"from": "contas", "to": "padlock", "label": "chaves"},
+    {"from": "contas", "to": "cassandra", "label": "lê e grava"},
+    {"from": "playlists", "to": "cassandra", "label": "lê e grava"},
+    {"from": "ups", "to": "cassandra", "label": "lê"},
+    {"from": "pubsub", "to": "etl", "label": "consome", "async": true},
+    {"from": "etl", "to": "gcs", "label": "lotes por hora"},
+    {"from": "gcs", "to": "scio", "label": "lê eventos"},
+    {"from": "scio", "to": "bigtable", "label": "grava"},
+    {"from": "scio", "to": "bigquery", "label": "grava"},
+    {"from": "ups", "to": "bigtable", "label": "lê recomendações"}
+  ],
+  "notes": [
+    {"text": "Mais de 100 bilhões de eventos por dia", "near": "pubsub", "trecho": "São mais de 100 bilhões por dia"},
+    {"text": "Dono de cada serviço depende do Backstage atualizado", "near": "servicos", "trecho": "depende do Backstage estar sempre atualizado"},
+    {"text": "Áudio não passa pelo backend", "near": "cdn", "trecho": "o app baixa pedaços deles direto da borda"},
+    {"text": "Busca e catálogo de metadados não aparecem nos posts públicos", "trecho": "os posts públicos não explicam como funciona a busca"}
+  ]
+}

@@ -22,6 +22,14 @@ So much arrives as `.md` now: AI answers, plans, documentation. Grifo turns that
 
 ![System diagram of an order platform, with clients, gateway, services, database, cache, Kafka and external APIs](docs/imagens/sistema.png)
 
+## Example
+
+[`exemplos/como-funciona-o-spotify.md`](exemplos/como-funciona-o-spotify.md) describes Spotify's architecture from public engineering posts. Running the skill on it produces a summary linked to the original passages and this system diagram, where every component and note quotes the document:
+
+![Hand-drawn system diagram of Spotify: apps, gRPC edge, microservices, CDN, Pub/Sub, data pipelines and storage](docs/imagens/spotify-sistema.png)
+
+Open [`docs/index.html`](https://github.com/Thigovenc/grifo-md/raw/main/docs/index.html) to explore it.
+
 ## Install the skill in Claude
 
 You need a Claude account with code execution turned on. In **Settings > Capabilities**, enable **Code execution and file creation** (newer layouts call it **Create and edit files**). On Team and Enterprise plans, an owner may have to allow skills first.

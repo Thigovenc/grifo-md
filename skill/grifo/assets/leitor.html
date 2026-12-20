@@ -731,15 +731,28 @@ function archLay(V){
     else if(b.L===a.L){const d=b.c>a.c,c1=d?a.c+cs(a)+2:a.c-2,c2=d?b.c-4:b.c+cs(b)+4,mm=a.m+ms(a)/2+10;q=[P(mm,c1),P(mm,c2)]}
     else{const m1=a.m-2,m2=b.m+ms(b)+4,c1=ctr(a)+e.po,c2=ctr(b)+e.pi,lo=Math.max(a.c+cs(a),b.c+cs(b))+26;q=[P(m1,c1),P(m1-24,c1),P(m1-24,lo),P(m2+24,lo),P(m2+24,c2),P(m2,c2)]}
     e.q=q;const S=q.slice(1).map((p,i)=>[q[i],p,Math.hypot(p[0]-q[i][0],p[1]-q[i][1])]),L=S.reduce((s,x)=>Math.max(s,x[2]),0),g=b.L>a.L&&S.at(-1)[2]>40?S.at(-1):S.find(x=>x[2]===L);
-    e.mx=(g[0][0]+g[1][0])/2;e.my=(g[0][1]+g[1][1])/2;e.vert=Math.abs(g[0][0]-g[1][0])<1;
+    e.g=g;e.last=g===S.at(-1);e.vert=Math.abs(g[0][0]-g[1][0])<1;e.f=.5;
+  }
+  /* cada rótulo vai para o ponto da seta onde não encosta em componente nem em outro rótulo */
+  const ov=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3],nb=A.nodes.map(n=>[n.x-4,n.y-4,n.w+8,n.h+8]),lb=[],seenL=new Set();
+  const sg=A.edges.flatMap(e=>e.q.slice(1).map((p,i)=>{const o=e.q[i];return[Math.min(o[0],p[0])-2,Math.min(o[1],p[1])-2,Math.abs(o[0]-p[0])+4,Math.abs(o[1]-p[1])+4,e]}));
+  for(const e of A.edges){e.hide=false;if(!e.lw)continue;const key=e.to+'|'+e.label;if(seenL.has(key)){e.hide=true;continue}seenL.add(key);
+    const segs=[e.g,...e.q.slice(1).map((p,i)=>[e.q[i],p]).filter(g=>g[0]!==e.g[0]&&Math.hypot(g[1][0]-g[0][0],g[1][1]-g[0][1])>34)];let best=null,bs=1e9;
+    for(const[a,b]of segs)for(const f of[.5,.3,.7,.15,.85])for(const side of[1,-1]){const v=Math.abs(a[0]-b[0])<1;if(!v&&side<0)continue;const mx=a[0]+(b[0]-a[0])*f,my=a[1]+(b[1]-a[1])*f,box=v?(side>0?[mx+4,my-11,e.lw+6,18]:[mx-e.lw-10,my-11,e.lw+6,18]):[mx-e.lw/2,my-21,e.lw,18],
+        sc=(lb.filter(x=>ov(x,box)).length+nb.filter(x=>ov(x,box)).length)*10+sg.filter(x=>x[4]!==e&&ov(x,box)).length*3+(a===e.g[0]?0:1)+(side<0?.5:0);
+      if(sc<bs){bs=sc;best=[mx,my,v,box,side]}}
+    [e.mx,e.my,e.vert,,e.side]=best;lb.push(best[3]);
   }
   /* notas adesivas perto do componente, onde não cobrem outra coisa */
-  const boxes=A.nodes.map(n=>[n.x,n.y,n.w,n.h]),hit=(x,y,w,h)=>boxes.some(([X,Y,W,H])=>x<X+W+8&&X<x+w+8&&y<Y+H+8&&Y<y+h+8);
+  const boxes=A.nodes.map(n=>[n.x,n.y,n.w,n.h]),keep=boxes.length,avoid=[...boxes];
+  lb.forEach(b=>avoid.push(b));A.edges.forEach(e=>{e.q.slice(1).forEach((p,i)=>{const o=e.q[i];avoid.push([Math.min(o[0],p[0])-3,Math.min(o[1],p[1])-3,Math.abs(o[0]-p[0])+6,Math.abs(o[1]-p[1])+6])});});
+  const hit=(x,y,w,h)=>avoid.some(([X,Y,W,H])=>x<X+W+6&&X<x+w+6&&y<Y+H+6&&Y<y+h+6);
   for(const t of A.notes){t.L=wrapT(t.text,170,`16px ${HAND}`,4);t.w=Math.ceil(Math.max(...t.L.map(l=>tw(l,`16px ${HAND}`))))+28;t.h=t.L.length*20+24;
     const n=by[t.near];if(!n){t.x=null;continue}
-    const C=[[n.x+n.w-t.w*.4,n.y-t.h-16],[n.x+n.w-t.w*.4,n.y+n.h+16],[n.x+n.w+18,n.y-t.h*.3],[n.x-t.w-18,n.y-t.h*.3],[n.x+n.w-t.w*.4,n.y-t.h-60]];
-    const f=C.find(([x,y])=>!hit(x,y,t.w,t.h))||C[0];[t.x,t.y]=f;boxes.push([t.x,t.y,t.w,t.h])}
-  const xs=boxes.flatMap(b=>[b[0],b[0]+b[2]]),ys=boxes.flatMap(b=>[b[1],b[1]+b[3]]);A.edges.forEach(e=>{e.q.forEach(([x,y])=>{xs.push(x);ys.push(y)});if(e.lw){xs.push(e.vert?e.mx+e.lw+12:e.mx+e.lw/2+4,e.vert?e.mx:e.mx-e.lw/2-4)}});
+    const C=[];for(const d of[18,48,90])C.push([n.x+n.w+d,n.y+(n.h-t.h)/2],[n.x-t.w-d,n.y+(n.h-t.h)/2],[n.x+n.w+d,n.y-t.h*.6],[n.x-t.w-d,n.y-t.h*.6],[n.x+n.w+d,n.y+n.h-t.h*.4],[n.x-t.w-d,n.y+n.h-t.h*.4],[n.x+(n.w-t.w)/2,n.y-t.h-d],[n.x+(n.w-t.w)/2,n.y+n.h+d]);
+    const sc=([x,y])=>avoid.reduce((s,b,i)=>s+(x<b[0]+b[2]+6&&b[0]<x+t.w+6&&y<b[1]+b[3]+6&&b[1]<y+t.h+6?(i<keep?100:1):0),0),f=C.find(c=>!hit(...c,t.w,t.h))||(()=>{let b=C[0],bv=1e12;const cx=n.x+n.w/2-t.w/2,cy=n.y+n.h/2-t.h/2;
+      for(let dx=-340;dx<=340;dx+=20)for(let dy=-260;dy<=260;dy+=20){const c=[cx+dx,cy+dy],v=sc(c)*400+Math.hypot(dx,dy);if(v<bv){bv=v;b=c}}return b})();[t.x,t.y]=f;boxes.push([t.x,t.y,t.w,t.h]);avoid.push([t.x,t.y,t.w,t.h])}
+  const xs=boxes.flatMap(b=>[b[0],b[0]+b[2]]),ys=boxes.flatMap(b=>[b[1],b[1]+b[3]]);A.edges.forEach(e=>{e.q.forEach(([x,y])=>{xs.push(x);ys.push(y)});if(e.lw&&!e.hide){xs.push(e.vert?e.mx+e.side*(e.lw+12):e.mx+e.lw/2+4,e.vert?e.mx:e.mx-e.lw/2-4)}});
   let X0=Math.min(...xs),Y0=Math.min(...ys);
   /* quadro de contexto no topo: o documento e os pontos de atenção gerais */
   const F=`16px ${HAND}`,FT=`18px ${HAND}`,gen=A.notes.filter(t=>t.x==null);
@@ -765,7 +778,7 @@ function archSvg(C){
   const shown=new Set();
   const edge=e=>{const on=asel&&(e.a===asel||e.b===asel),col=on?C.acc:C.ink,q=e.q,[p,t]=q.slice(-2),a=Math.atan2(t[1]-p[1],t[0]-p[0]),k=o(e.from+e.to,{stroke:col,strokeWidth:on?2.2:1.5,roughness:.9});
     const head=[a+2.6,a-2.6].map((b,i)=>rp(RG.line(t[0],t[1],t[0]+12*Math.cos(b),t[1]+12*Math.sin(b),{...k,seed:k.seed+i+1}))).join('');
-    const dup=shown.has(e.to+'|'+e.label);shown.add(e.to+'|'+e.label);const lab=e.label&&!dup?TX(e.mx+(e.vert?8:0),e.my+(e.vert?5:-7),e.label,15,on?C.acc:C.soft,e.vert?'start':'middle',` stroke="${C.bg}" stroke-width="5" paint-order="stroke"`):'';
+    const lab=e.label&&!e.hide?TX(e.mx+(e.vert?8*e.side:0),e.my+(e.vert?5:-7),e.label,15,on?C.acc:C.soft,e.vert?(e.side>0?'start':'end'):'middle',` stroke="${C.bg}" stroke-width="5" paint-order="stroke"`):'';
     return`<g${near&&!on?' class="dim"':''}>${rp(RG.linearPath(q,k),e.async)}${head}${lab}</g>`};
   const notes=arch.notes.filter(t=>t.x!=null).map((t,i)=>`<g transform="rotate(${i%2?1.5:-1.5} ${t.x+t.w/2} ${t.y+t.h/2})"${near&&!near.has(arch.nodes.find(n=>n.id===t.near))?' class="dim"':''}>${rp(RG.rectangle(t.x,t.y,t.w,t.h,o('n'+i,{fill:C.pink,fillStyle:'solid',stroke:C.soft,strokeWidth:1.1,roughness:1.4})))}`+t.L.map((l,j)=>TX(t.x+14,t.y+21+j*20,l,16,C.ink,'start')).join('')+'</g>').join('');
   return head+arch.edges.map(edge).join('')+arch.nodes.map(node).join('')+notes;
