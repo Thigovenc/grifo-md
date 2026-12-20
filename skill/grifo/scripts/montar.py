@@ -77,10 +77,10 @@ def embutir(assets):
         f"src:url(data:font/woff2;base64,{b64((assets / 'fontes-tela' / arq).read_bytes())}) format('woff2')}}")
     troca = {
         "__FONTES_TELA__": fonte("figtree.woff2", "Figtree") + fonte("figtree-italico.woff2", "Figtree", "italic")
-        + fonte("jetbrains-mono.woff2", "JetBrains Mono"),
+        + fonte("jetbrains-mono.woff2", "JetBrains Mono") + fonte("virgil.woff2", "Grifo Hand"),
         "__FONTS__": (assets / "fontes-pdf.json").read_text("utf-8"),
         "__LIBS__": json.dumps({n: b64(gzip.compress(js(n).encode(), 9, mtime=0)) for n in ("mermaid", "pdfmake", "docx")}),
-        "__MARKED__": embutido("marked"), "__DOMPURIFY__": embutido("dompurify"), "__HIGHLIGHT__": embutido("highlight"),
+        "__MARKED__": embutido("marked"), "__ROUGH__": embutido("rough"), "__DOMPURIFY__": embutido("dompurify"), "__HIGHLIGHT__": embutido("highlight"),
     }
     modelo = (assets / "leitor.html").read_text("utf-8")
     return re.sub("|".join(troca), lambda m: troca[m[0]], modelo)
@@ -110,6 +110,14 @@ def arquitetura(texto, src, nome):
         t = str(n.get("trecho") or "")
         if not simples(t) or simples(t) not in base:
             erros.append(f"{i}: trecho não está no documento: {t!r}")
+    for t in a.get("notes") or []:
+        if not isinstance(t, dict) or not t.get("text"):
+            erros.append(f"nota sem texto: {t!r}")
+            continue
+        if t.get("near") and t["near"] not in ids:
+            erros.append(f"nota ligada a componente que não existe: {t['near']!r}")
+        if not simples(str(t.get("trecho") or "")) or simples(str(t.get("trecho") or "")) not in base:
+            erros.append(f"nota {t['text']!r}: trecho não está no documento: {t.get('trecho')!r}")
     arestas = a.get("edges") or []
     for e in arestas:
         if not isinstance(e, dict) or e.get("from") not in ids or e.get("to") not in ids:

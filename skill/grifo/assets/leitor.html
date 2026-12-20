@@ -8,7 +8,7 @@
 <style>__FONTES_TELA__</style>
 <style>
 /* ideia: marca-texto. Capa amarela, página branca, uma cor por seção no índice, no texto e no mapa */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17171b);--ink:light-dark(#17171c,#f3f2ee);--soft:light-dark(#62626c,#a5a5b0);--panel:light-dark(#f4f4f2,#222228);--line:light-dark(#e4e4e0,#34343c);--acc:light-dark(#2f5bd3,#8fb0ff);--tint:light-dark(#e8eefc,#24324f);--sun:var(--tint);--sunink:var(--ink);--card:light-dark(#fff,#1f1f25);--red:light-dark(#c9321a,#ff8f7a);--slate:light-dark(#2d45dd,#a3b3ff);--mark:light-dark(#cddcfb,#2f4775);--fs:17px;--ui:Figtree,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17171b);--ink:light-dark(#17171c,#f3f2ee);--soft:light-dark(#62626c,#a5a5b0);--panel:light-dark(#f4f4f2,#222228);--line:light-dark(#e4e4e0,#34343c);--acc:light-dark(#2f5bd3,#8fb0ff);--tint:light-dark(#e8eefc,#24324f);--sun:var(--tint);--sunink:var(--ink);--card:light-dark(#fff,#1f1f25);--red:light-dark(#c9321a,#ff8f7a);--slate:light-dark(#2d45dd,#a3b3ff);--mark:light-dark(#cddcfb,#2f4775);--sk-ink:light-dark(#1e1e1e,#e4e4ea);--sk-blue:light-dark(#a5d8ff,#1d3d5c);--sk-green:light-dark(#b2f2bb,#1f4a2c);--sk-violet:light-dark(#d0bfff,#3b2f63);--sk-gray:light-dark(#e9ecef,#2b2e35);--sk-pink:light-dark(#ffc9c9,#5c2a30);--fs:17px;--ui:Figtree,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 html:root[data-tema=light]{color-scheme:light!important}html:root[data-tema=dark]{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -197,7 +197,7 @@ mark.hl{background:var(--mark);cursor:pointer;padding:.12em 0}mark.hl.nt{text-de
 @container(min-width:860px){#svg:has(~#pane:not([hidden])){width:calc(100% - 420px)}.mh:has(~#pane:not([hidden])){right:434px}.mt:has(~#pane:not([hidden])){left:calc((100% - 420px)/2)}#pane,#apane{bottom:14px!important}}
 @container(max-width:859.9px){#pane,#apane{top:auto;height:52%;right:8px;left:8px;bottom:80px;width:auto;box-shadow:0 -6px 40px #0004}}
 @media(max-width:700px){.mh .find{flex:1 1 100%}.mt .seg button{padding:0 8px}.mt>button{padding:0 8px}.mt span{display:none}}
-#asvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#asvg:active{cursor:grabbing}#asvg g[role]{cursor:pointer;outline:none}#asvg g[role]:focus-visible path:first-child,#asvg g[role]:focus-visible rect:first-child{stroke:var(--acc);stroke-width:3}#asvg g{transition:opacity .15s}
+#asvg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#asvg:active{cursor:grabbing}#asvg g[role]{cursor:pointer;outline:none}#asvg g[role]:focus-visible{filter:drop-shadow(0 0 3px var(--acc))}#asvg g{transition:opacity .15s}
 #anote{padding:10px 14px;color:var(--soft);font-size:14px;max-width:460px;line-height:1.4}#apm{color:var(--soft);margin:-8px 0 14px}#apane h3{font-size:15px;margin:18px 0 6px}#apane ul{padding-left:1.2em;margin:0}#apane blockquote{margin:0;padding:10px 14px;background:var(--panel);border-radius:10px;font-family:var(--mono);font-size:14px;overflow-wrap:anywhere}
 #aempty{position:absolute;inset:0;display:grid;place-items:center;padding:20px}#aempty>div{max-width:460px;background:var(--card);border-radius:20px;padding:28px;box-shadow:0 10px 40px #0002}#aempty h2{font:800 24px/1.2 var(--ui);margin:0 0 10px}#aempty p{color:var(--soft);margin:0 0 18px}
 #raw{padding:22px clamp(16px,4vw,48px)}#raw .row{margin-bottom:14px}#raw .row>span{color:var(--soft);margin-right:auto}
@@ -255,6 +255,7 @@ dialog h2{font:800 26px var(--ui);letter-spacing:-.02em;margin:0 0 14px}dialog t
 <script type="application/json" id="fonts">__FONTS__</script>
 <script type="application/json" id="libs">__LIBS__</script>
 <script>__MARKED__</script>
+<script>__ROUGH__</script>
 <script>__DOMPURIFY__</script>
 <script>__HIGHLIGHT__</script>
 <script>
@@ -619,7 +620,7 @@ ${t}
 /* sistema: diagrama de arquitetura descrito no documento. Cada componente precisa de um trecho que exista no texto */
 const TYPES={client:'Cliente',gateway:'Gateway',service:'Serviço',worker:'Worker',database:'Banco de dados',cache:'Cache',queue:'Fila',storage:'Armazenamento',external:'Sistema externo'};
 const ICO={client:'M3 5h18v11H3zM8 20h8M12 16v4',gateway:'M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z',service:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',worker:'M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',database:'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',cache:'M13 2L4 14h7l-1 8 9-12h-7z',queue:'M4 7h4v10H4zM10 7h4v10h-4zM16 7h4v10h-4z',storage:'M3 7h18l-2 13H5zM3 7l2-3h14l2 3',external:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9'};
-const VARS={card:'var(--card)',line:'var(--soft)',ink:'var(--ink)',soft:'var(--soft)',acc:'var(--acc)',bg:'var(--bg)'},LIGHT={card:'#ffffff',line:'#62626c',ink:'#17171c',soft:'#62626c',acc:'#2f5bd3',bg:'#ffffff'};
+const VARS={ink:'var(--sk-ink)',soft:'var(--soft)',acc:'var(--acc)',bg:'var(--bg)',blue:'var(--sk-blue)',green:'var(--sk-green)',violet:'var(--sk-violet)',gray:'var(--sk-gray)',pink:'var(--sk-pink)'},LIGHT={ink:'#1e1e1e',soft:'#5c5c66',acc:'#2f5bd3',bg:'#ffffff',blue:'#a5d8ff',green:'#b2f2bb',violet:'#d0bfff',gray:'#e9ecef',pink:'#ffc9c9'};
 let arch=null,asel=null,archJob=null,AB=null;
 function techy(t){const k=(t.match(/\b(api|apis|endpoints?|servi[cç]os?|services?|microservi\w*|banco de dados|database|postgres\w*|mysql|mongo\w*|redis|kafka|rabbitmq|filas?|queues?|workers?|gateway|docker|kubernetes|k8s|lambda|grpc|rest|webhooks?|cache|s3|bucket|backend|frontend|sqs|pub\/?sub)\b/gi)||[]).length;return k>=6||(/^(```|~~~)/m.test(t)&&k>=3)}
 /* docker-compose: cada serviço vira componente, e depends_on vira ligação */
@@ -646,13 +647,14 @@ function normArch(a){
   const s=(v,n)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n),seen=new Set(),nodes=[],edges=[],k=new Set();a=a&&typeof a==='object'?a:{};
   for(const n of Array.isArray(a.nodes)?a.nodes:[]){if(!n||typeof n!=='object')continue;const id=s(n.id,60);if(!id||seen.has(id)||nodes.length>=30)continue;seen.add(id);nodes.push({id,name:s(n.name||id,60),type:TYPES[n.type]?n.type:'service',tech:s(n.tech,40),desc:s(n.desc,280),trecho:s(n.trecho,300)})}
   for(const e of Array.isArray(a.edges)?a.edges:[]){if(!e||typeof e!=='object')continue;const f=s(e.from,60),t=s(e.to,60);if(f===t||!seen.has(f)||!seen.has(t)||k.has(f+'>'+t))continue;k.add(f+'>'+t);edges.push({from:f,to:t,label:s(e.label,40),async:!!e.async})}
-  return{nodes,edges};
+  const notes=[];for(const t of Array.isArray(a.notes)?a.notes:[]){if(!t||typeof t!=='object'||notes.length>=8)continue;const x={text:s(t.text,140),near:seen.has(s(t.near,60))?s(t.near,60):'',trecho:s(t.trecho,300)};if(x.text)notes.push(x)}
+  return{nodes,edges,notes};
 }
 function archFor(d){const a=st.ai[d.id];if(a&&a.arch&&a.ah===hash(d.src))return[a.arch,'claude'];if(d.arch)return[d.arch,'skill'];const c=compose();return c?[c,'compose']:null}
 function archInit(){
   const d=doc();arch=null;asel=null;$('apane').hidden=true;const f=ready&&tree?archFor(d):null;
   if(f){const I=index();I.S=I.S.toLowerCase();const A=normArch(f[0]),N=A.nodes.filter(n=>n.trecho&&locate(I,n.trecho)[0]>=0),ok=new Set(N.map(n=>n.id));
-    if(N.length>=2)arch={nodes:N,edges:A.edges.filter(e=>ok.has(e.from)&&ok.has(e.to)),src:f[1],drop:A.nodes.length-N.length}}
+    if(N.length>=2)arch={nodes:N,edges:A.edges.filter(e=>ok.has(e.from)&&ok.has(e.to)),notes:A.notes.filter(t=>t.trecho&&locate(I,t.trecho)[0]>=0).map(t=>({...t,near:ok.has(t.near)?t.near:''})),src:f[1],drop:A.nodes.length-N.length}}
   $('varq').hidden=!arch&&!(sample&&techy(d.src));if(st.view==='arq'&&$('varq').hidden)setView('read');
   archUI();if(st.view==='arq'){archDraw();archFit()}
 }
@@ -669,7 +671,7 @@ async function makeArch(){
     const a=normArch(await sample.json(`Monte o diagrama de arquitetura (system design) do sistema descrito no documento abaixo.
 
 Responda só com JSON neste formato:
-{"nodes":[{"id":"pedidos","name":"Serviço de pedidos","type":"service","tech":"Node.js","desc":"Cria pedidos e grava no banco.","trecho":"cria pedidos e grava no PostgreSQL"}],"edges":[{"from":"gateway","to":"pedidos","label":"REST","async":false}]}
+{"nodes":[{"id":"pedidos","name":"Serviço de pedidos","type":"service","tech":"Node.js","desc":"Cria pedidos e grava no banco.","trecho":"cria pedidos e grava no PostgreSQL"}],"edges":[{"from":"gateway","to":"pedidos","label":"REST","async":false}],"notes":[{"text":"Checkout para se pagamentos cair","near":"pagamentos","trecho":"Se o pagamentos cair, o checkout para"}]}
 
 Regras:
 - Inclua só componentes que o documento cita: aplicações, serviços, workers, bancos, caches, filas, armazenamento, gateways e sistemas externos. Não acrescente componentes comuns que o texto não menciona.
@@ -678,6 +680,7 @@ Regras:
 - tech: a tecnologia citada no texto (PostgreSQL, Kafka, Go). Vazio se o texto não disser.
 - desc: o papel do componente em até 15 palavras, no idioma do documento.
 - edges: só ligações que o texto descreve ou que o código mostra. A direção vai de quem chama para quem é chamado; com filas, do produtor para a fila e da fila para o consumidor. label: protocolo ou ação em até 4 palavras. async: true para eventos e filas.
+- notes: de 0 a 5 notas curtas (até 12 palavras) com riscos, dúvidas em aberto ou restrições que o documento cita, cada uma com trecho exato. near é o id do componente a que a nota se refere, ou vazio para uma nota geral.
 - No máximo 20 componentes, ids curtos e sem espaços.
 
 ${DATA}
@@ -689,75 +692,113 @@ ${t}
   }catch(e){aiFail(e)}
   archJob=null;if(st.cur===d.id)archInit();
 }
-/* camadas da esquerda para a direita (de cima para baixo em tela estreita), seguindo o sentido das chamadas */
+/* traço de quadro branco: formas e setas desenhadas à mão (rough.js), letra Virgil, cores por tipo de componente */
+const HAND='"Grifo Hand",Virgil,"Comic Sans MS",cursive';let handOk=false;
+const SK={client:'blue',gateway:'blue',service:'blue',worker:'blue',database:'green',cache:'green',storage:'green',queue:'violet',external:'gray'};
+const seed=s=>{let h=7;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;return h%2147483646+1};
+const RG=window.rough&&rough.generator();
+function rp(dr,dash){return RG.toPaths(dr).map(p=>`<path d="${p.d}" fill="${p.fill||'none'}" stroke="${p.stroke||'none'}" stroke-width="${p.strokeWidth||0}" stroke-linecap="round" stroke-linejoin="round"${dash&&p.stroke&&p.stroke!=='none'?' stroke-dasharray="7 6"':''}/>`).join('')}
+const rr=(x,y,w,h,r=12)=>`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`;
+function wrapT(t,max,font,rows=3){ctx.font=font;const L=[''];for(let w of String(t).split(' ')){const s=L.at(-1)?L.at(-1)+' '+w:w;if(ctx.measureText(s).width>max&&L.at(-1)){if(L.length===rows){L[rows-1]+='…';break}L.push(w)}else L[L.length-1]=s}return L}
+const tw=(t,font)=>{ctx.font=font;return ctx.measureText(t).width};
+/* camadas da esquerda para a direita (ou de cima para baixo), seguindo o sentido das chamadas */
 function archLay(V){
   const A=arch,by=Object.fromEntries(A.nodes.map(n=>[n.id,n]));A.V=V;
-  A.nodes.forEach(n=>{n.out=[];n.in=[]});A.edges.forEach(e=>{e.a=by[e.from];e.b=by[e.to];e.a.out.push(e);e.b.in.push(e)});
+  A.nodes.forEach(n=>{n.out=[];n.in=[];n.notes=A.notes.filter(x=>x.near===n.id)});A.edges.forEach(e=>{e.a=by[e.from];e.b=by[e.to];e.a.out.push(e);e.b.in.push(e)});
   const Lv=new Map(),on=new Set(),dep=n=>{if(Lv.has(n))return Lv.get(n);on.add(n);let l=0;for(const e of n.in)if(!on.has(e.a))l=Math.max(l,dep(e.a)+1);on.delete(n);Lv.set(n,l);return l};
-  A.nodes.forEach(dep);const top=Math.max(0,...Lv.values());
-  A.nodes.forEach(n=>{n.L=n.type==='client'?0:!n.in.length&&!n.out.length&&/database|cache|storage/.test(n.type)?top:Lv.get(n)});
+  A.nodes.forEach(dep);const topL=Math.max(0,...Lv.values());
+  A.nodes.forEach(n=>{n.L=n.type==='client'?0:!n.in.length&&!n.out.length&&/database|cache|storage/.test(n.type)?topL:Lv.get(n)});
   const R=[];A.nodes.forEach(n=>(R[n.L]??=[]).push(n));const rows=R.filter(Boolean);rows.forEach((r,i)=>r.forEach(n=>n.L=i));
   const pos=()=>rows.forEach(r=>r.forEach((n,i)=>n.o=(i+.5)/r.length)),avg=(n,f)=>{const v=f(n).map(m=>m.o);return v.length?v.reduce((a,b)=>a+b,0)/v.length:n.o};
   pos();for(let it=0;it<6;it++){for(const r of it%2?[...rows].reverse():rows){r.forEach(n=>n.k=avg(n,n=>it%2?n.out.map(e=>e.b):n.in.map(e=>e.a)));r.sort((a,b)=>a.k-b.k);pos()}}
-  ctx.font='700 15px Figtree,Arial,sans-serif';
+  const FN=`19px ${HAND}`,FM=`14px ${HAND}`;
   for(const n of A.nodes){
-    const L=[''];for(const w of n.name.split(' ')){const t=L.at(-1)?L.at(-1)+' '+w:w;if(ctx.measureText(t).width>190&&L.at(-1)){if(L.length===2){L[1]+='…';break}L.push(w)}else L[L.length-1]=t}
-    n.NL=L;const nw=Math.max(...L.map(l=>ctx.measureText(l).width));ctx.font='12.5px Figtree,Arial,sans-serif';
-    n.meta=TYPES[n.type]+(n.tech?' · '+n.tech:'');while(ctx.measureText(n.meta).width>200&&n.meta.length>8)n.meta=n.meta.slice(0,-2).trimEnd()+'…';
-    n.w=Math.ceil(Math.max(150,nw+66,ctx.measureText(n.meta).width+66));n.top=/database|cache/.test(n.type)?22:16;n.h=n.top+L.length*19+30;ctx.font='700 15px Figtree,Arial,sans-serif';
+    n.NL=wrapT(n.name,170,FN,2);n.meta=n.tech&&n.tech.toLowerCase()!==n.name.toLowerCase()?n.tech:'';n.ML=n.meta?wrapT(n.meta,170,FM,1):[];
+    const tx=Math.max(...n.NL.map(l=>tw(l,FN)),...n.ML.map(l=>tw(l,FM)));n.bh=n.NL.length*23+n.ML.length*19;
+    n.w=Math.ceil(Math.max(140,tx+40));n.h=n.bh+34+(/database|cache/.test(n.type)?14:0);
+    if(n.type==='client'){n.w=n.h=Math.ceil(Math.max(116,tx+46,n.bh+50))}
   }
-  ctx.font='12px Figtree,Arial,sans-serif';A.edges.forEach(e=>e.lw=e.label?Math.ceil(ctx.measureText(e.label).width)+14:0);
-  const ms=n=>V?n.h:n.w,cs=n=>V?n.w:n.h,gap=V?64:70+Math.min(150,Math.max(0,...A.edges.map(e=>e.lw))),cg=V?24:30;let m=0;
+  A.edges.forEach(e=>e.lw=e.label?Math.ceil(tw(e.label,`15px ${HAND}`))+10:0);
+  const ms=n=>V?n.h:n.w,cs=n=>V?n.w:n.h,gap=V?84:60+Math.min(130,Math.max(30,...A.edges.map(e=>e.lw))),cg=V?30:40;let m=0;
   for(const r of rows){const M=Math.max(...r.map(ms)),C=r.reduce((s,n)=>s+cs(n)+cg,-cg);let c=-C/2;for(const n of r){n.m=m+(M-ms(n))/2;n.c=c;c+=cs(n)+cg}m+=M+gap}
   for(const n of A.nodes){n.x=V?n.c:n.m;n.y=V?n.m:n.c}
-  /* portas espalhadas pela lateral, para as setas não se sobreporem */
-  const ctr=n=>n.c+cs(n)/2,spread=(L,n)=>L.forEach((e,i)=>e[L===n.out?'po':'pi']=(i-(L.length-1)/2)*Math.min(16,cs(n)*.7/Math.max(1,L.length)));
-  A.nodes.forEach(n=>{n.out.sort((a,b)=>ctr(a.b)-ctr(b.b));n.in.sort((a,b)=>ctr(a.a)-ctr(b.a));spread(n.out,n);spread(n.in,n)});
+  const ctr=n=>n.c+cs(n)/2,spread=(L,n,k)=>L.forEach((e,i)=>e[k]=(i-(L.length-1)/2)*Math.min(18,cs(n)*.6/Math.max(1,L.length)));
+  A.nodes.forEach(n=>{n.out.sort((a,b)=>ctr(a.b)-ctr(b.b));n.in.sort((a,b)=>ctr(a.a)-ctr(b.a));spread(n.out,n,'po');spread(n.in,n,'pi')});
   const P=(m,c)=>V?[c,m]:[m,c];
-  for(const e of A.edges){const a=e.a,b=e.b;let p;
-    if(b.L>a.L){const m1=a.m+ms(a),m2=b.m-3,mid=(m1+m2)/2;p=[P(m1,ctr(a)+e.po),P(mid,ctr(a)+e.po),P(mid,ctr(b)+e.pi),P(m2,ctr(b)+e.pi)]}
-    else if(b.L===a.L){const d=b.c>a.c,c1=d?a.c+cs(a):a.c,c2=d?b.c-3:b.c+cs(b)+3,mm=a.m+ms(a)/2;p=[P(mm,c1),P(mm+28,(c1+c2)/2),P(b.m+ms(b)/2+28,(c1+c2)/2),P(b.m+ms(b)/2,c2)]}
-    else{const m1=a.m,m2=b.m+ms(b)+3;p=[P(m1,ctr(a)+e.po),P(m1-60,ctr(a)+e.po),P(m2+60,ctr(b)+e.pi),P(m2,ctr(b)+e.pi)]}
-    e.p=p;const B=(i)=>.125*p[0][i]+.375*p[1][i]+.375*p[2][i]+.125*p[3][i];e.mx=B(0);e.my=B(1);
+  /* setas em cotovelo, como num quadro branco */
+  for(const e of A.edges){const a=e.a,b=e.b;let q;
+    if(b.L>a.L){const m1=a.m+ms(a)+2,m2=b.m-4,c1=ctr(a)+e.po,c2=ctr(b)+e.pi,mid=m1+22;q=Math.abs(c1-c2)<3?[P(m1,c1),P(m2,c1)]:[P(m1,c1),P(mid,c1),P(mid,c2),P(m2,c2)]}
+    else if(b.L===a.L){const d=b.c>a.c,c1=d?a.c+cs(a)+2:a.c-2,c2=d?b.c-4:b.c+cs(b)+4,mm=a.m+ms(a)/2+10;q=[P(mm,c1),P(mm,c2)]}
+    else{const m1=a.m-2,m2=b.m+ms(b)+4,c1=ctr(a)+e.po,c2=ctr(b)+e.pi,lo=Math.max(a.c+cs(a),b.c+cs(b))+26;q=[P(m1,c1),P(m1-24,c1),P(m1-24,lo),P(m2+24,lo),P(m2+24,c2),P(m2,c2)]}
+    e.q=q;const S=q.slice(1).map((p,i)=>[q[i],p,Math.hypot(p[0]-q[i][0],p[1]-q[i][1])]),L=S.reduce((s,x)=>Math.max(s,x[2]),0),g=b.L>a.L&&S.at(-1)[2]>40?S.at(-1):S.find(x=>x[2]===L);
+    e.mx=(g[0][0]+g[1][0])/2;e.my=(g[0][1]+g[1][1])/2;e.vert=Math.abs(g[0][0]-g[1][0])<1;
   }
-  const xs=A.nodes.flatMap(n=>[n.x,n.x+n.w]),ys=A.nodes.flatMap(n=>[n.y,n.y+n.h]);A.edges.forEach(e=>e.p.forEach(([x,y])=>{xs.push(x);ys.push(y)}));
-  AB={x:Math.min(...xs)-20,y:Math.min(...ys)-20,w:Math.max(...xs)-Math.min(...xs)+40,h:Math.max(...ys)-Math.min(...ys)+40};
+  /* notas adesivas perto do componente, onde não cobrem outra coisa */
+  const boxes=A.nodes.map(n=>[n.x,n.y,n.w,n.h]),hit=(x,y,w,h)=>boxes.some(([X,Y,W,H])=>x<X+W+8&&X<x+w+8&&y<Y+H+8&&Y<y+h+8);
+  for(const t of A.notes){t.L=wrapT(t.text,170,`16px ${HAND}`,4);t.w=Math.ceil(Math.max(...t.L.map(l=>tw(l,`16px ${HAND}`))))+28;t.h=t.L.length*20+24;
+    const n=by[t.near];if(!n){t.x=null;continue}
+    const C=[[n.x+n.w-t.w*.4,n.y-t.h-16],[n.x+n.w-t.w*.4,n.y+n.h+16],[n.x+n.w+18,n.y-t.h*.3],[n.x-t.w-18,n.y-t.h*.3],[n.x+n.w-t.w*.4,n.y-t.h-60]];
+    const f=C.find(([x,y])=>!hit(x,y,t.w,t.h))||C[0];[t.x,t.y]=f;boxes.push([t.x,t.y,t.w,t.h])}
+  const xs=boxes.flatMap(b=>[b[0],b[0]+b[2]]),ys=boxes.flatMap(b=>[b[1],b[1]+b[3]]);A.edges.forEach(e=>{e.q.forEach(([x,y])=>{xs.push(x);ys.push(y)});if(e.lw){xs.push(e.vert?e.mx+e.lw+12:e.mx+e.lw/2+4,e.vert?e.mx:e.mx-e.lw/2-4)}});
+  let X0=Math.min(...xs),Y0=Math.min(...ys);
+  /* quadro de contexto no topo: o documento e os pontos de atenção gerais */
+  const F=`16px ${HAND}`,FT=`18px ${HAND}`,gen=A.notes.filter(t=>t.x==null);
+  A.head=[{t:'Documento:',L:wrapT($('ttl').textContent,260,F,3)}];if(gen.length)A.head.push({t:'Atenção:',L:gen.flatMap(t=>wrapT('- '+t.text,300,F,3))});
+  let hx=X0;const hy0=Y0-40;let hh=0;A.head.forEach(b=>{b.tw=tw(b.t,FT);b.w=Math.ceil(b.tw+Math.max(...b.L.map(l=>tw(l,F)))+46);b.h=b.L.length*21+28;hh=Math.max(hh,b.h)});
+  A.head.forEach(b=>{if(V&&hx>X0&&hx+b.w>X0+Math.max(...xs)-X0){hx=X0}b.x=hx;hx+=b.w+24});
+  let y=hy0-hh,rowMax=0;A.head.forEach((b,i)=>{if(i&&b.x===X0){y-=rowMax+18}b.y=y;rowMax=Math.max(rowMax,b.h)});
+  A.head.forEach(b=>{xs.push(b.x,b.x+b.w);ys.push(b.y,b.y+b.h)});
+  AB={x:Math.min(...xs)-24,y:Math.min(...ys)-24,w:Math.max(...xs)-Math.min(...xs)+48,h:Math.max(...ys)-Math.min(...ys)+48};
 }
 function archSvg(C){
-  const near=asel?new Set([asel,...asel.out.map(e=>e.b),...asel.in.map(e=>e.a)]):null,F='font-family="Figtree,Arial,sans-serif"';
-  const shape=n=>{const{x,y,w,h}=n,st=`fill="${C.card}" stroke="${n===asel?C.acc:C.line}" stroke-width="${n===asel?2.5:1.3}"`;
-    if(/database|cache/.test(n.type)){const e=7;return`<path d="M${x} ${y+e}a${w/2} ${e} 0 0 1 ${w} 0V${y+h-e}a${w/2} ${e} 0 0 1 ${-w} 0z" ${st}/><path d="M${x} ${y+e}a${w/2} ${e} 0 0 0 ${w} 0" fill="none" stroke="${n===asel?C.acc:C.line}" stroke-width="1.3"/>`}
-    if(n.type==='gateway')return`<path d="M${x+12} ${y}H${x+w-12}L${x+w} ${y+h/2}L${x+w-12} ${y+h}H${x+12}L${x} ${y+h/2}z" ${st}/>`;
-    const r=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${n.type==='client'?18:10}" ${st}${n.type==='external'?' stroke-dasharray="6 4"':''}/>`;
-    return n.type==='queue'?r+`<path d="M${x+7} ${y+6}V${y+h-6}M${x+w-7} ${y+6}V${y+h-6}" stroke="${C.line}" stroke-width="1.3"/>`:r};
-  const edge=(e,i)=>{const on=asel&&(e.a===asel||e.b===asel),col=on?C.acc:C.soft,[p0,p1,p2,p3]=e.p;
-    return`<g${near&&!on?' class="dim"':''}><path d="M${p0}C${p1} ${p2} ${p3}" fill="none" stroke="${col}" stroke-width="${on?2.2:1.5}"${e.async?' stroke-dasharray="6 5"':''} marker-end="url(#${on?'ah2':'ah'})"/>`+
-      (e.label?`<rect x="${e.mx-e.lw/2}" y="${e.my-10}" width="${e.lw}" height="20" rx="6" fill="${C.bg}" stroke="${col}" stroke-width=".8"/><text x="${e.mx}" y="${e.my+4}" text-anchor="middle" fill="${on?C.acc:C.soft}" font-size="12" ${F}>${esc(e.label)}</text>`:'')+'</g>'};
-  const node=(n,i)=>`<g role="button" tabindex="0" data-a="${i}" aria-label="${esc(n.name+', '+TYPES[n.type])}"${near&&!near.has(n)?' class="dim"':''}>${shape(n)}<path transform="translate(${n.x+15} ${n.y+n.top-1}) scale(.75)" d="${ICO[n.type]}" fill="none" stroke="${C.acc}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`+
-    n.NL.map((l,j)=>`<text x="${n.x+44}" y="${n.y+n.top+14+j*19}" fill="${C.ink}" font-size="15" font-weight="700" ${F}>${esc(l)}</text>`).join('')+`<text x="${n.x+44}" y="${n.y+n.top+n.NL.length*19+14}" fill="${C.soft}" font-size="12.5" ${F}>${esc(n.meta)}</text></g>`;
-  return arch.edges.map(edge).join('')+arch.nodes.map(node).join('');
+  const near=asel?new Set([asel,...asel.out.map(e=>e.b),...asel.in.map(e=>e.a)]):null,TX=(x,y,t,s,col,anc='middle',ex='')=>`<text x="${x}" y="${y}" text-anchor="${anc}" fill="${col}" font-size="${s}" font-family='${HAND}'${ex}>${esc(t)}</text>`;
+  const o=(id,more)=>({seed:seed(id),roughness:1.15,bowing:.9,stroke:C.ink,strokeWidth:1.6,...more});
+  const head=arch.head.map((b,i)=>rp(RG.path(rr(b.x,b.y,b.w,b.h,8),o('h'+i,{stroke:C.soft,strokeWidth:1.3})),true)+TX(b.x+16,b.y+26,b.t,18,C.ink,'start',' font-weight="bold"')+b.L.map((l,j)=>TX(b.x+b.tw+30,b.y+26+j*21,l,16,C.ink,'start')).join('')).join('');
+  const shape=n=>{const{x,y,w,h}=n,sel=n===asel,f={fill:C[SK[n.type]],fillStyle:'solid',stroke:sel?C.acc:C.ink,strokeWidth:sel?2.6:1.6},s=o(n.id,f);
+    if(n.type==='client')return rp(RG.ellipse(x+w/2,y+h/2,w,h,s));
+    if(/database|cache/.test(n.type)){const e=10;return rp(RG.path(`M${x} ${y+e}V${y+h-e}A${w/2} ${e} 0 0 0 ${x+w} ${y+h-e}V${y+e}`,s))+rp(RG.ellipse(x+w/2,y+e,w,e*2,o(n.id+'t',f)))}
+    if(n.type==='gateway')return rp(RG.polygon([[x+12,y],[x+w-12,y],[x+w,y+h/2],[x+w-12,y+h],[x+12,y+h],[x,y+h/2]],s));
+    let r=rp(RG.path(rr(x,y,w,h),s),n.type==='external');
+    if(n.type==='queue')r+=rp(RG.line(x+10,y+5,x+10,y+h-5,o(n.id+'a',{stroke:f.stroke})))+rp(RG.line(x+w-10,y+5,x+w-10,y+h-5,o(n.id+'b',{stroke:f.stroke})));return r};
+  const node=(n,i)=>{const y0=n.y+(n.h-n.bh)/2+(/database|cache/.test(n.type)?7:0)+17;
+    return`<g role="button" tabindex="0" data-a="${i}" aria-label="${esc(n.name+', '+TYPES[n.type])}"${near&&!near.has(n)?' class="dim"':''}>${shape(n)}`+n.NL.map((l,j)=>TX(n.x+n.w/2,y0+j*23,l,19,C.ink)).join('')+n.ML.map((l,j)=>TX(n.x+n.w/2,y0+n.NL.length*23+j*19-2,l,14,C.soft)).join('')+'</g>'};
+  const shown=new Set();
+  const edge=e=>{const on=asel&&(e.a===asel||e.b===asel),col=on?C.acc:C.ink,q=e.q,[p,t]=q.slice(-2),a=Math.atan2(t[1]-p[1],t[0]-p[0]),k=o(e.from+e.to,{stroke:col,strokeWidth:on?2.2:1.5,roughness:.9});
+    const head=[a+2.6,a-2.6].map((b,i)=>rp(RG.line(t[0],t[1],t[0]+12*Math.cos(b),t[1]+12*Math.sin(b),{...k,seed:k.seed+i+1}))).join('');
+    const dup=shown.has(e.to+'|'+e.label);shown.add(e.to+'|'+e.label);const lab=e.label&&!dup?TX(e.mx+(e.vert?8:0),e.my+(e.vert?5:-7),e.label,15,on?C.acc:C.soft,e.vert?'start':'middle',` stroke="${C.bg}" stroke-width="5" paint-order="stroke"`):'';
+    return`<g${near&&!on?' class="dim"':''}>${rp(RG.linearPath(q,k),e.async)}${head}${lab}</g>`};
+  const notes=arch.notes.filter(t=>t.x!=null).map((t,i)=>`<g transform="rotate(${i%2?1.5:-1.5} ${t.x+t.w/2} ${t.y+t.h/2})"${near&&!near.has(arch.nodes.find(n=>n.id===t.near))?' class="dim"':''}>${rp(RG.rectangle(t.x,t.y,t.w,t.h,o('n'+i,{fill:C.pink,fillStyle:'solid',stroke:C.soft,strokeWidth:1.1,roughness:1.4})))}`+t.L.map((l,j)=>TX(t.x+14,t.y+21+j*20,l,16,C.ink,'start')).join('')+'</g>').join('');
+  return head+arch.edges.map(edge).join('')+arch.nodes.map(node).join('')+notes;
 }
-const mk=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L10 5L0 9z" fill="${c}"/></marker>`;
 function archK(){const r=$('asvg').getBoundingClientRect(),top=$('arq').querySelector('.mh').offsetHeight+30;return Math.min((r.width-32)/AB.w,(r.height-top-86)/AB.h)}
-function archBest(){if($('arq').clientWidth<600)return archLay(true);archLay(false);const h=archK();archLay(true);if(archK()<h*1.1)archLay(false)}
-function archDraw(){if(!arch)return;archBest();$('ag').innerHTML=archSvg(VARS);amove()}
+function archBest(){if($('arq').clientWidth<600)return archLay(true);archLay(false);const h=archK();archLay(true);if(archK()<h*.95)archLay(false)}
+function archDraw(){
+  if(!arch||!RG)return;
+  if(!handOk&&document.fonts){document.fonts.load(`19px ${HAND}`).then(()=>{handOk=true;if(st.view==='arq'&&arch){archDraw();archFit()}});handOk=true}
+  archBest();$('ag').innerHTML=archSvg(VARS);amove();
+}
 const AP={x:0,y:0,k:1},amove=()=>$('ag').setAttribute('transform',`translate(${AP.x} ${AP.y}) scale(${AP.k})`);
-function archFit(){const r=$('asvg').getBoundingClientRect();if(!r.width||!AB)return;const top=$('arq').querySelector('.mh').offsetHeight+30,W=r.width-32,H=r.height-top-86,k=Math.max(.45,Math.min(W/AB.w,H/AB.h,1.1));
+function archFit(){const r=$('asvg').getBoundingClientRect();if(!r.width||!AB)return;const top=$('arq').querySelector('.mh').offsetHeight+30,W=r.width-32,H=r.height-top-86,k=Math.max(r.width<600?.45:.72,Math.min(W/AB.w,H/AB.h,1.1));
   Object.assign(AP,{k,x:16+(W-AB.w*k)/2-AB.x*k,y:top+Math.max(0,(H-AB.h*k)/2)-AB.y*k});amove()}
 function azoom(f,x,y){const r=$('asvg').getBoundingClientRect();x??=r.width/2;y??=r.height/2;const k=Math.min(2.5,Math.max(.2,AP.k*f));AP.x=x-(x-AP.x)*k/AP.k;AP.y=y-(y-AP.y)*k/AP.k;AP.k=k;amove()}
 function archTap(g){
   if(!g){if(asel){asel=null;$('apane').hidden=true;archDraw()}return}
   const n=arch.nodes[g.dataset.a];asel=n;archDraw();$('apt').textContent=n.name;$('apm').textContent=TYPES[n.type]+(n.tech?' · '+n.tech:'');
   const L=[],con=(t,a,f)=>{if(a.length)L.push(el('h3',{textContent:t}),el('ul',{},...a.map(e=>el('li',{textContent:f(e)+(e.label?' · '+e.label:'')+(e.async?' (assíncrono)':'')}))))};
-  if(n.desc)L.push(el('p',{textContent:n.desc}));con('Chama ou envia para',n.out,e=>e.b.name);con('Recebe de',n.in,e=>e.a.name);
+  if(n.desc)L.push(el('p',{textContent:n.desc}));if(n.notes.length)L.push(el('h3',{textContent:'Atenção'}),el('ul',{},...n.notes.map(t=>el('li',{textContent:t.text}))));con('Chama ou envia para',n.out,e=>e.b.name);con('Recebe de',n.in,e=>e.a.name);
   L.push(el('h3',{textContent:'No texto'}),el('blockquote',{textContent:n.trecho}));
   $('apb').replaceChildren(...L);$('apgo').onclick=()=>source(n.trecho);$('apane').hidden=false;$('apane').scrollTop=0;
 }
 function archMermaid(){
   const q=s=>'"'+s.replace(/"/g,'#quot;')+'"',id=n=>'n'+arch.nodes.indexOf(n),SH={database:['[(',')]'],cache:['[(',')]'],queue:['[[',']]'],client:['([','])'],gateway:['{{','}}'],external:['[/','/]']};
-  return'flowchart LR\n'+arch.nodes.map(n=>{const[a,b]=SH[n.type]||['[',']'];return`  ${id(n)}${a}${q(n.name+(n.tech?'<br/>'+n.tech:''))}${b}`}).join('\n')+'\n'+arch.edges.map(e=>`  ${id(e.a)} ${e.async?'-.->':'-->'}${e.label?'|'+q(e.label)+'|':''} ${id(e.b)}`).join('\n');
+  return'flowchart LR\n'+arch.nodes.map(n=>{const[a,b]=SH[n.type]||['[',']'];return`  ${id(n)}${a}${q(n.name+(n.tech?'<br/>'+n.tech:''))}${b}`}).join('\n')+'\n'+arch.edges.map(e=>`  ${id(e.a)} ${e.async?'-.->':'-->'}${e.label?'|'+q(e.label)+'|':''} ${id(e.b)}`).join('\n')+arch.notes.map(t=>'\n  %% Atenção'+(t.near?' ('+t.near+')':'')+': '+t.text.replace(/\n/g,' ')).join('');
 }
-async function archPng(){const keepS=asel;asel=null;archLay(false);if(AB.w/AB.h>2.6)archLay(true);const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${AB.x} ${AB.y} ${AB.w} ${AB.h}"><defs>${mk('ah',LIGHT.soft)}${mk('ah2',LIGHT.acc)}</defs><rect x="${AB.x}" y="${AB.y}" width="${AB.w}" height="${AB.h}" fill="#fff"/>${archSvg(LIGHT)}</svg>`;asel=keepS;if(st.view==='arq')archDraw();return svgPng(s)}
+async function archPng(){
+  const keepS=asel;asel=null;archLay(false);if(AB.w/AB.h>2.6)archLay(true);
+  let ff='';for(const sh of document.styleSheets){try{for(const r of sh.cssRules)if(r instanceof CSSFontFaceRule&&/Grifo Hand/.test(r.style.fontFamily))ff=r.cssText}catch{}}
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${AB.x} ${AB.y} ${AB.w} ${AB.h}"><style>${ff}</style><rect x="${AB.x}" y="${AB.y}" width="${AB.w}" height="${AB.h}" fill="#fff"/>${archSvg(LIGHT)}</svg>`;
+  asel=keepS;if(st.view==='arq')archDraw();return svgPng(s);
+}
 {const sv=$('asvg'),P=new Map();let mv=0,dn=null;
   sv.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){mv=0;dn=e.target.closest('g[role]')}});
   addEventListener('pointermove',e=>{const a=P.get(e.pointerId);if(!a)return;const r=sv.getBoundingClientRect(),o=[...P].find(([i])=>i!==e.pointerId);

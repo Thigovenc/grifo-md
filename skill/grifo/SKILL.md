@@ -56,6 +56,11 @@ A pessoa recebeu um .md grande, muitas vezes gerado por IA, e quer entendê-lo s
    - `trecho`: de 3 a 12 palavras copiadas exatamente do texto ou do código que mostram o componente. O script confere cada um e para se algum não existir.
    - `edges`: só ligações que o texto descreve ou que o código mostra. A direção vai de quem chama para quem é chamado; com filas, do produtor para a fila e da fila para o consumidor. `label` com o protocolo ou a ação em até 4 palavras (REST, gRPC, publica pedido.criado). `async: true` para eventos e filas.
    - `tech` só quando o texto diz a tecnologia. `desc` em até 15 palavras.
+   - `notes` (opcional, até 5): riscos, dúvidas em aberto ou restrições que o texto cita, em até 12 palavras, com `trecho` exato. Viram notas adesivas no diagrama. `near` é o id do componente a que a nota se refere; sem `near`, a nota vai para o quadro de contexto no topo:
+
+     ```json
+     "notes": [{"text": "Checkout para se o pagamentos cair", "near": "pagamentos", "trecho": "Se o pagamentos cair, o checkout para"}]
+     ```
 
    Se o único material for um docker-compose, pode pular este passo: a página monta o diagrama sozinha a partir dele. Escreva o JSON quando o texto disser mais que o compose (protocolos, eventos, sistemas externos).
 

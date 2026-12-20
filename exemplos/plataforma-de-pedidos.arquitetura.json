@@ -1,31 +1,190 @@
 {
   "nodes": [
-    {"id": "web", "name": "App web", "type": "client", "tech": "Next.js", "desc": "Carrinho e acompanhamento do pedido.", "trecho": "onde o cliente monta o carrinho e acompanha o pedido"},
-    {"id": "mobile", "name": "App mobile", "type": "client", "tech": "React Native", "desc": "Mesma jornada do app web, para iOS e Android.", "trecho": "mesma jornada do app web, para iOS e Android"},
-    {"id": "gateway", "name": "API Gateway", "type": "gateway", "tech": "Kong", "desc": "Autentica e encaminha as chamadas.", "trecho": "autentica e encaminha as chamadas para os serviços internos"},
-    {"id": "pedidos", "name": "Serviço de pedidos", "type": "service", "tech": "Node.js", "desc": "Cria pedidos, chama pagamentos e publica eventos.", "trecho": "cria pedidos e grava no PostgreSQL"},
-    {"id": "pagamentos", "name": "Serviço de pagamentos", "type": "service", "tech": "Go", "desc": "Cobra o cliente e devolve o status.", "trecho": "cobra o cliente pelo Stripe e devolve o status"},
-    {"id": "postgres", "name": "Banco de pedidos", "type": "database", "tech": "PostgreSQL", "desc": "Guarda os pedidos.", "trecho": "grava no PostgreSQL"},
-    {"id": "redis", "name": "Redis", "type": "cache", "tech": "Redis", "desc": "Sessões e cache do catálogo.", "trecho": "guarda as sessões e o cache do catálogo"},
-    {"id": "kafka", "name": "Kafka", "type": "queue", "tech": "Kafka", "desc": "Eventos pedido.criado e pagamento.aprovado.", "trecho": "recebe o evento pedido.criado e o evento pagamento.aprovado"},
-    {"id": "notificacoes", "name": "Worker de notificações", "type": "worker", "tech": "", "desc": "Consome eventos e envia e-mail.", "trecho": "consome os eventos e envia e-mail pelo SendGrid"},
-    {"id": "fiscal", "name": "Worker fiscal", "type": "worker", "tech": "", "desc": "Gera a nota fiscal em PDF. Sem dono hoje.", "trecho": "gera a nota fiscal em PDF e guarda no S3"},
-    {"id": "s3", "name": "S3", "type": "storage", "tech": "S3", "desc": "Guarda as notas fiscais.", "trecho": "guarda no S3"},
-    {"id": "stripe", "name": "Stripe", "type": "external", "tech": "", "desc": "Processa as cobranças.", "trecho": "cobra o cliente pelo Stripe"},
-    {"id": "sendgrid", "name": "SendGrid", "type": "external", "tech": "", "desc": "Envia os e-mails.", "trecho": "envia e-mail pelo SendGrid"}
+    {
+      "id": "web",
+      "name": "App web",
+      "type": "client",
+      "tech": "Next.js",
+      "desc": "Carrinho e acompanhamento do pedido.",
+      "trecho": "onde o cliente monta o carrinho e acompanha o pedido"
+    },
+    {
+      "id": "mobile",
+      "name": "App mobile",
+      "type": "client",
+      "tech": "React Native",
+      "desc": "Mesma jornada do app web, para iOS e Android.",
+      "trecho": "mesma jornada do app web, para iOS e Android"
+    },
+    {
+      "id": "gateway",
+      "name": "API Gateway",
+      "type": "gateway",
+      "tech": "Kong",
+      "desc": "Autentica e encaminha as chamadas.",
+      "trecho": "autentica e encaminha as chamadas para os serviços internos"
+    },
+    {
+      "id": "pedidos",
+      "name": "Serviço de pedidos",
+      "type": "service",
+      "tech": "Node.js",
+      "desc": "Cria pedidos, chama pagamentos e publica eventos.",
+      "trecho": "cria pedidos e grava no PostgreSQL"
+    },
+    {
+      "id": "pagamentos",
+      "name": "Serviço de pagamentos",
+      "type": "service",
+      "tech": "Go",
+      "desc": "Cobra o cliente e devolve o status.",
+      "trecho": "cobra o cliente pelo Stripe e devolve o status"
+    },
+    {
+      "id": "postgres",
+      "name": "Banco de pedidos",
+      "type": "database",
+      "tech": "PostgreSQL",
+      "desc": "Guarda os pedidos.",
+      "trecho": "grava no PostgreSQL"
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "type": "cache",
+      "tech": "Redis",
+      "desc": "Sessões e cache do catálogo.",
+      "trecho": "guarda as sessões e o cache do catálogo"
+    },
+    {
+      "id": "kafka",
+      "name": "Kafka",
+      "type": "queue",
+      "tech": "Kafka",
+      "desc": "Eventos pedido.criado e pagamento.aprovado.",
+      "trecho": "recebe o evento pedido.criado e o evento pagamento.aprovado"
+    },
+    {
+      "id": "notificacoes",
+      "name": "Worker de notificações",
+      "type": "worker",
+      "tech": "",
+      "desc": "Consome eventos e envia e-mail.",
+      "trecho": "consome os eventos e envia e-mail pelo SendGrid"
+    },
+    {
+      "id": "fiscal",
+      "name": "Worker fiscal",
+      "type": "worker",
+      "tech": "",
+      "desc": "Gera a nota fiscal em PDF. Sem dono hoje.",
+      "trecho": "gera a nota fiscal em PDF e guarda no S3"
+    },
+    {
+      "id": "s3",
+      "name": "S3",
+      "type": "storage",
+      "tech": "S3",
+      "desc": "Guarda as notas fiscais.",
+      "trecho": "guarda no S3"
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "type": "external",
+      "tech": "",
+      "desc": "Processa as cobranças.",
+      "trecho": "cobra o cliente pelo Stripe"
+    },
+    {
+      "id": "sendgrid",
+      "name": "SendGrid",
+      "type": "external",
+      "tech": "",
+      "desc": "Envia os e-mails.",
+      "trecho": "envia e-mail pelo SendGrid"
+    }
   ],
   "edges": [
-    {"from": "web", "to": "gateway", "label": "POST /pedidos"},
-    {"from": "mobile", "to": "gateway", "label": "POST /pedidos"},
-    {"from": "gateway", "to": "pedidos", "label": "REST"},
-    {"from": "pedidos", "to": "pagamentos", "label": "gRPC"},
-    {"from": "pedidos", "to": "postgres", "label": "grava"},
-    {"from": "pedidos", "to": "redis", "label": "sessões"},
-    {"from": "pedidos", "to": "kafka", "label": "pedido.criado", "async": true},
-    {"from": "pagamentos", "to": "stripe", "label": "cobrança"},
-    {"from": "kafka", "to": "notificacoes", "label": "consome", "async": true},
-    {"from": "kafka", "to": "fiscal", "label": "consome", "async": true},
-    {"from": "notificacoes", "to": "sendgrid", "label": "e-mail"},
-    {"from": "fiscal", "to": "s3", "label": "PDF"}
+    {
+      "from": "web",
+      "to": "gateway",
+      "label": "POST /pedidos"
+    },
+    {
+      "from": "mobile",
+      "to": "gateway",
+      "label": "POST /pedidos"
+    },
+    {
+      "from": "gateway",
+      "to": "pedidos",
+      "label": "REST"
+    },
+    {
+      "from": "pedidos",
+      "to": "pagamentos",
+      "label": "gRPC"
+    },
+    {
+      "from": "pedidos",
+      "to": "postgres",
+      "label": "grava"
+    },
+    {
+      "from": "pedidos",
+      "to": "redis",
+      "label": "sessões"
+    },
+    {
+      "from": "pedidos",
+      "to": "kafka",
+      "label": "pedido.criado",
+      "async": true
+    },
+    {
+      "from": "pagamentos",
+      "to": "stripe",
+      "label": "cobrança"
+    },
+    {
+      "from": "kafka",
+      "to": "notificacoes",
+      "label": "consome",
+      "async": true
+    },
+    {
+      "from": "kafka",
+      "to": "fiscal",
+      "label": "consome",
+      "async": true
+    },
+    {
+      "from": "notificacoes",
+      "to": "sendgrid",
+      "label": "e-mail"
+    },
+    {
+      "from": "fiscal",
+      "to": "s3",
+      "label": "PDF"
+    }
+  ],
+  "notes": [
+    {
+      "text": "Checkout para se o pagamentos cair",
+      "near": "pagamentos",
+      "trecho": "Se o pagamentos cair, o checkout para"
+    },
+    {
+      "text": "Worker fiscal está sem dono",
+      "near": "fiscal",
+      "trecho": "Ninguém é dono do worker fiscal hoje"
+    },
+    {
+      "text": "Trocar Stripe por adquirente própria ainda em estudo",
+      "near": "stripe",
+      "trecho": "Trocar Stripe por adquirente própria"
+    }
   ]
 }

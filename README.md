@@ -12,7 +12,7 @@ So much arrives as `.md` now: AI answers, plans, documentation. Grifo turns that
 
 - **Clean reading:** outline, search, collapsible sections and light or dark theme.
 - **Mind map:** built from headings, lists, tables and code blocks, with search and a focus mode for a single branch.
-- **System diagram:** for technical documents, a system design view of services, databases, queues, gateways and external APIs, with arrows for calls and events. Every component is backed by a passage from the document, so nothing is invented. Copy it as Mermaid or export it as an image.
+- **System diagram:** for technical documents, a hand-drawn, whiteboard-style system design of services, databases, queues, gateways and external APIs, with arrows for calls and events and sticky notes for risks and open questions. Every component is backed by a passage from the document, so nothing is invented. Copy it as Mermaid or export it as an image.
 - **Highlights:** select any passage to highlight it, add a note or copy it.
 - **Easy copying:** every section, table and code block has its own button and keeps its formatting.
 - **Export:** PDF, Word, HTML or Markdown, with the summary, highlights and mind map if you want them.
