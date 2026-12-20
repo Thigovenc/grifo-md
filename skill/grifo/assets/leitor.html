@@ -10,7 +10,7 @@
 /* ideia: marca-texto. Capa amarela, página branca, uma cor por seção no índice, no texto e no mapa */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#17171b);--ink:light-dark(#17171c,#f3f2ee);--soft:light-dark(#62626c,#a5a5b0);--panel:light-dark(#f4f4f2,#222228);--line:light-dark(#e4e4e0,#34343c);--acc:light-dark(#2f5bd3,#8fb0ff);--tint:light-dark(#e8eefc,#24324f);--sun:var(--tint);--sunink:var(--ink);--card:light-dark(#fff,#1f1f25);--red:light-dark(#c9321a,#ff8f7a);--slate:light-dark(#2d45dd,#a3b3ff);--mark:light-dark(#cddcfb,#2f4775);--fs:17px;--ui:Figtree,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root[data-tema=light]{color-scheme:light}:root[data-tema=dark]{color-scheme:dark}
+html:root[data-tema=light]{color-scheme:light!important}html:root[data-tema=dark]{color-scheme:dark!important}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
@@ -950,7 +950,7 @@ const tops=new ResizeObserver(()=>document.documentElement.style.setProperty('--
 const ms=new ResizeObserver(([e])=>{const w=e.contentRect.width;if(w&&Math.abs(w-mw)>40&&mw&&tree){draw();fit()};if(w)mw=w});ms.observe(svg);
 document.documentElement.style.setProperty('--fs',st.size+'px');
 const TEMAS={auto:['Automático','auto'],light:['Claro','sun'],dark:['Escuro','moon']};
-function tema(){const t=TEMAS[st.tema]?st.tema:'auto',[n,i]=TEMAS[t],R=document.documentElement;if(t==='auto')delete R.dataset.tema;else R.dataset.tema=t;
+function tema(){const t=TEMAS[st.tema]?st.tema:'auto',[n,i]=TEMAS[t],R=document.documentElement;if(t==='auto'){delete R.dataset.tema;R.style.removeProperty('color-scheme')}else{R.dataset.tema=t;R.style.setProperty('color-scheme',t,'important')}
   $('tema').querySelector('use').setAttribute('href','#i-'+i);$('tema').lastChild.textContent=n;$('tema').title=$('tema').ariaLabel='Tema: '+n+'. Clique para trocar';if(tree&&st.view==='map')draw()}
 $('tema').onclick=()=>{st.tema={auto:'light',light:'dark',dark:'auto'}[st.tema]||'light';save();tema()};tema();
 const startView=st.view;st.view='read';render();if(ready&&startView!=='read')setView(startView);else{const n=nodes[st.pos[doc().id]||0];if(n&&n.el&&n.i>1)n.el.scrollIntoView()}
