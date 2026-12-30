@@ -8,6 +8,8 @@ So much arrives as `.md` now: AI answers, specs, plans, architecture docs. Grifo
 
 ![Grifo's reading view: outline on the left, document title and a summary written by Claude](docs/imagens/leitura.png)
 
+![What's new: system overview by group, an animated request flow, the sequence view, the database diagram and presentation mode](docs/imagens/novidades.gif)
+
 ## What it does
 
 | | |
