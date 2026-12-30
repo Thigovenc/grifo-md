@@ -1,0 +1,332 @@
+{
+ "groups": [
+  {
+   "id": "borda",
+   "name": "Borda (pontos de cache)"
+  },
+  {
+   "id": "nucleo",
+   "name": "Núcleo (Ashburn e Carrollton)"
+  },
+  {
+   "id": "comunidade",
+   "name": "Comunidade"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "leitor",
+   "name": "Leitor",
+   "type": "client",
+   "tech": "navegador ou app",
+   "desc": "Lê sem conta e sem anúncios.",
+   "trecho": "O navegador do leitor pergunta ao DNS da Wikimedia"
+  },
+  {
+   "id": "editor",
+   "name": "Editor voluntário",
+   "type": "client",
+   "tech": "conta registrada",
+   "desc": "Escreve e revisa os artigos.",
+   "trecho": "escrevem e revisam os artigos, sem pagamento"
+  },
+  {
+   "id": "dns",
+   "name": "DNS geográfico",
+   "type": "gateway",
+   "tech": "gdnsd",
+   "desc": "Manda cada leitor para o ponto de cache mais próximo.",
+   "trecho": "o DNS geográfico, que manda cada leitor para o data center mais próximo",
+   "group": "borda"
+  },
+  {
+   "id": "lvs",
+   "name": "Balanceador",
+   "type": "gateway",
+   "tech": "LVS e PyBal",
+   "desc": "Distribui os pedidos entre os servidores de cache.",
+   "trecho": "o balanceamento de carga e o monitoramento",
+   "group": "borda"
+  },
+  {
+   "id": "varnish",
+   "name": "Cache em memória",
+   "type": "cache",
+   "tech": "ATS (TLS) + Varnish",
+   "desc": "Guarda páginas por segundos para aguentar picos.",
+   "trecho": "um cache Varnish em memória",
+   "group": "borda"
+  },
+  {
+   "id": "ats",
+   "name": "Cache em disco",
+   "type": "cache",
+   "tech": "Apache Traffic Server",
+   "desc": "Guarda páginas por até 24 horas.",
+   "trecho": "um segundo cache, em disco",
+   "group": "borda"
+  },
+  {
+   "id": "mediawiki",
+   "name": "MediaWiki",
+   "type": "service",
+   "tech": "PHP e JavaScript",
+   "desc": "Monta o HTML das páginas e salva as edições.",
+   "trecho": "o software da Wikipédia, cerca de 70% em PHP",
+   "group": "nucleo"
+  },
+  {
+   "id": "parser",
+   "name": "Parser cache",
+   "type": "cache",
+   "tech": "22 dias",
+   "desc": "Texto já convertido em HTML.",
+   "trecho": "o parser cache (texto já convertido, guardado por 22 dias)",
+   "group": "nucleo"
+  },
+  {
+   "id": "memcached",
+   "name": "Memcached",
+   "type": "cache",
+   "tech": "",
+   "desc": "Resultados de consultas e cálculos.",
+   "trecho": "guarda resultados de consultas e cálculos para não repeti-los",
+   "group": "nucleo"
+  },
+  {
+   "id": "mariadb",
+   "name": "MariaDB",
+   "type": "database",
+   "tech": "clusters replicados",
+   "desc": "Páginas, revisões e contas.",
+   "trecho": "guarda os dados estruturados desde 2013",
+   "group": "nucleo"
+  },
+  {
+   "id": "busca",
+   "name": "Busca",
+   "type": "service",
+   "tech": "OpenSearch (CirrusSearch)",
+   "desc": "Busca por texto.",
+   "trecho": "a busca por texto",
+   "group": "nucleo"
+  },
+  {
+   "id": "swift",
+   "name": "Arquivos",
+   "type": "storage",
+   "tech": "Swift",
+   "desc": "Imagens e outros arquivos.",
+   "trecho": "o armazenamento de arquivos, como imagens",
+   "group": "nucleo"
+  },
+  {
+   "id": "patrulha",
+   "name": "Patrulheiros",
+   "type": "worker",
+   "tech": "mudanças recentes",
+   "desc": "Conferem as edições assim que entram.",
+   "trecho": "revisam as mudanças recentes e desfazem vandalismo",
+   "group": "comunidade"
+  },
+  {
+   "id": "cluebot",
+   "name": "ClueBot NG",
+   "type": "worker",
+   "tech": "rede neural",
+   "desc": "Desfaz sozinho o vandalismo provável.",
+   "trecho": "o robô ClueBot NG dá a cada edição uma probabilidade",
+   "group": "comunidade"
+  },
+  {
+   "id": "enterprise",
+   "name": "Wikimedia Enterprise",
+   "type": "service",
+   "tech": "API paga",
+   "desc": "Acesso em volume para empresas e IA.",
+   "trecho": "API paga para quem usa o conteúdo em grande volume",
+   "group": "nucleo"
+  },
+  {
+   "id": "empresas",
+   "name": "Empresas de IA e busca",
+   "type": "external",
+   "tech": "Google, Amazon, Meta...",
+   "desc": "Clientes da Wikimedia Enterprise.",
+   "trecho": "empresas que pagam por acesso em grande volume"
+  }
+ ],
+ "edges": [
+  {
+   "from": "leitor",
+   "to": "dns",
+   "label": "onde fica?"
+  },
+  {
+   "from": "leitor",
+   "to": "lvs",
+   "label": "HTTPS"
+  },
+  {
+   "from": "lvs",
+   "to": "varnish",
+   "label": "pedido"
+  },
+  {
+   "from": "varnish",
+   "to": "ats",
+   "label": "se não tem"
+  },
+  {
+   "from": "ats",
+   "to": "mediawiki",
+   "label": "se não tem"
+  },
+  {
+   "from": "editor",
+   "to": "lvs",
+   "label": "salvar edição"
+  },
+  {
+   "from": "mediawiki",
+   "to": "parser",
+   "label": "HTML pronto"
+  },
+  {
+   "from": "mediawiki",
+   "to": "memcached",
+   "label": "consultas"
+  },
+  {
+   "from": "mediawiki",
+   "to": "mariadb",
+   "label": "lê e grava"
+  },
+  {
+   "from": "mediawiki",
+   "to": "busca",
+   "label": "indexa"
+  },
+  {
+   "from": "ats",
+   "to": "swift",
+   "label": "imagens"
+  },
+  {
+   "from": "patrulha",
+   "to": "mediawiki",
+   "label": "desfaz"
+  },
+  {
+   "from": "cluebot",
+   "to": "mediawiki",
+   "label": "desfaz"
+  },
+  {
+   "from": "empresas",
+   "to": "enterprise",
+   "label": "API"
+  }
+ ],
+ "notes": [
+  {
+   "text": "Visitas humanas caíram 8% em 2025",
+   "near": "leitor",
+   "trecho": "as visitas humanas apareceram 8% menores que em 2024"
+  },
+  {
+   "text": "Robôs que imitam pessoas sobrecarregam a infraestrutura",
+   "near": "lvs",
+   "trecho": "Robôs que imitam pessoas sobrecarregam a infraestrutura"
+  },
+  {
+   "text": "Desenho dos caches vem de documento de 2022",
+   "near": "ats",
+   "trecho": "A arquitetura de cache ainda é a descrita em 2022?"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Ler uma página",
+   "steps": [
+    {
+     "from": "leitor",
+     "to": "dns",
+     "text": "O DNS indica o ponto de cache mais próximo.",
+     "trecho": "o DNS geográfico indica o ponto de cache mais próximo"
+    },
+    {
+     "from": "leitor",
+     "to": "lvs",
+     "text": "O balanceador recebe o pedido.",
+     "trecho": "Um balanceador de carga (LVS) recebe o pedido"
+    },
+    {
+     "from": "lvs",
+     "to": "varnish",
+     "text": "O ATS abre a conexão segura e o Varnish procura a página em memória.",
+     "trecho": "o Apache Traffic Server abre a conexão segura"
+    },
+    {
+     "from": "varnish",
+     "to": "ats",
+     "text": "Sem a página, ela vai ao cache em disco, que guarda até 24 horas.",
+     "trecho": "Se o Varnish não tem a página, ela vai a um segundo cache"
+    },
+    {
+     "from": "ats",
+     "to": "mediawiki",
+     "text": "Só sem cache nenhum o pedido chega ao MediaWiki no núcleo.",
+     "trecho": "Só quando nenhum cache tem a página"
+    },
+    {
+     "from": "mediawiki",
+     "to": "parser",
+     "text": "O MediaWiki usa o texto já convertido do parser cache.",
+     "trecho": "usa o parser cache"
+    },
+    {
+     "from": "mediawiki",
+     "to": "mariadb",
+     "text": "Se preciso, busca a revisão no MariaDB.",
+     "trecho": "se preciso, o banco MariaDB"
+    }
+   ]
+  },
+  {
+   "name": "Publicar e vigiar uma edição",
+   "steps": [
+    {
+     "from": "editor",
+     "to": "lvs",
+     "text": "O editor altera o texto e salva.",
+     "trecho": "O editor abre a página, altera o texto e salva"
+    },
+    {
+     "from": "mediawiki",
+     "to": "mariadb",
+     "text": "O MediaWiki grava a nova versão, sem apagar as anteriores.",
+     "trecho": "O MediaWiki grava a nova versão no banco MariaDB"
+    },
+    {
+     "from": "mediawiki",
+     "to": "varnish",
+     "text": "Os caches descartam a versão antiga da página.",
+     "trecho": "O MediaWiki avisa os caches para descartar a versão antiga"
+    },
+    {
+     "from": "patrulha",
+     "to": "mediawiki",
+     "text": "Patrulheiros conferem a edição nas mudanças recentes.",
+     "trecho": "patrulheiros voluntários conferem o que entrou"
+    },
+    {
+     "from": "cluebot",
+     "to": "mediawiki",
+     "text": "O ClueBot NG desfaz sozinho o que parece vandalismo.",
+     "trecho": "desfaz sozinho as que passam do limite"
+    }
+   ]
+  }
+ ]
+}

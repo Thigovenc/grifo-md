@@ -97,7 +97,7 @@ async def main():
     confere("inventário acha rotas, entrada e infraestrutura", "POST   /pedidos" in inv and "src/app.js (Express)" in inv and "compose.yml" in inv)
     confere("inventário mostra só o nome das variáveis", "SECRET_KEY" in inv and "valor-que-nao-pode-aparecer" not in inv)
     conf = [sys.executable, str(RAIZ / "skill/grifo/scripts/conferir.py")]
-    bons = [subprocess.run([*conf, str(ex / f)], capture_output=True, text=True) for f in ("explorar-full-stack-fastapi-template.md", "explorar-cadeia-do-cafe.md")]
+    bons = [subprocess.run([*conf, str(ex / f)], capture_output=True, text=True) for f in ("explorar-full-stack-fastapi-template.md", "explorar-cadeia-do-cafe.md", "explorar-wikipedia.md")]
     confere("relatórios de exemplo passam na conferência", all(r.returncode == 0 and "Tudo certo" in r.stdout for r in bons))
     fraco = tmp / "fraco.md"
     fraco.write_text("# Título\n\nCurto.\n\n## Parte 1\n\nTalvez. Provavelmente. Parece que sim. Talvez não.\n\n#### Pulo\n\nTODO\n", "utf-8")

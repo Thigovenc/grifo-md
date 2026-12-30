@@ -1,5 +1,9 @@
 # Grifo
 
+> **New: Grifo is no longer just a Markdown reader. It now explores.** Ask it to investigate a website, a repository, a product, a process or any subject, and it writes a well-researched `.md` report with sources, flows and open questions. Then, if you want, it opens that report in the reader. [See an example: Wikipedia, explored and opened in Grifo.](#example-exploring-a-website)
+
+![Explore mode: the request, the research method, the self-check, and the generated report opened in Grifo](docs/imagens/explorar.gif)
+
 Explore anything into a well-researched Markdown file, then read, understand and highlight it.
 
 Grifo has two modes. **Explore** investigates a repository, a website, a product, a process or any subject and writes a complete `.md` report: the answer first, the parts and how they connect, step-by-step flows, a source for every claim and the questions it could not answer. **Read** turns any `.md` (from Grifo or anywhere else: AI answers, specs, plans, architecture docs) into a page that is pleasant to read, with a summary that links back to the text, a mind map, a hand-drawn system diagram for technical documents with animated flows, a presentation mode, side-by-side comparison of versions, highlights and export to PDF or Word. It works as a skill for Claude and as a single HTML file that opens offline in any browser.
@@ -7,8 +11,6 @@ Grifo has two modes. **Explore** investigates a repository, a website, a product
 *Grifo* is Portuguese for both "highlight" and "griffin". The interface is in English and Portuguese: it follows your browser's language, and the **EN/PT** button switches it. Your documents are never translated.
 
 ![Grifo's reading view: outline on the left, document title and a summary written by Claude](docs/imagens/leitura.png)
-
-![What's new: system overview by group, an animated request flow, the sequence view, the database diagram and presentation mode](docs/imagens/novidades.gif)
 
 ## Explore: from a question to a good Markdown file
 
@@ -20,7 +22,7 @@ Ask Claude to "document this repository", "explore this site and write an md" or
 4. **The bottom line up front, and honest about uncertainty.** A short answer under the title, a source next to every important claim, "(inferred: why)" and "(not confirmed)" where needed, and an "Open questions" section.
 5. **A check before delivery.** A bundled script flags a missing summary, skipped heading levels, empty sections, missing sources, vague wording and broken links.
 
-The file is written to read well in Grifo: headings become the outline and the mind map, `**Name:** description` items become map branches, numbered steps become animated flows, and real `docker-compose` or SQL blocks become diagrams. Two reports written this way are in `exemplos/`: [a code repository](exemplos/explorar-full-stack-fastapi-template.md) and [the coffee supply chain in Brazil](exemplos/explorar-cadeia-do-cafe.md).
+The file is written to read well in Grifo: headings become the outline and the mind map, `**Name:** description` items become map branches, numbered steps become animated flows, and real `docker-compose` or SQL blocks become diagrams. Three reports written this way are in `exemplos/`: [a website (Wikipedia)](exemplos/explorar-wikipedia.md), [a code repository](exemplos/explorar-full-stack-fastapi-template.md) and [the coffee supply chain in Brazil](exemplos/explorar-cadeia-do-cafe.md).
 
 | | |
 |---|---|
@@ -28,7 +30,17 @@ The file is written to read well in Grifo: headings become the outline and the m
 
 If you only asked to explore, you get the `.md` and an offer to open it in Grifo. Say "explore X and show me in Grifo" to get both.
 
+### Example: exploring a website
+
+The request was *"explore Wikipedia and show me in Grifo"*. Grifo researched the site and its public documentation (Meta-Wiki, Wikitech, the Wikimedia Foundation's financial reports) plus 2026 news, and wrote [`exemplos/explorar-wikipedia.md`](exemplos/explorar-wikipedia.md), in Portuguese: what Wikipedia is, who takes part, the content rules, how a page reaches a reader, how an edit is published and patrolled, the servers and data centers (one cache site is in São Paulo), who pays the bills and what AI is changing. Every claim has a source, inferences are marked, and five open questions are listed at the end, such as the 2025-26 figures the audit report would give.
+
+Then it opened the report in the reader, with a summary linked to the passages and a system diagram with two animated flows: reading a page and publishing an edit.
+
+![Wikipedia's system drawn from the explored report, at the overview level: readers, editors, the community and AI companies, the cache edge and the core data centers, with risks as sticky notes](docs/imagens/explorar-wikipedia.png)
+
 ## Read: what the page does
+
+![What the reader does: system overview by group, an animated request flow, the sequence view, the database diagram and presentation mode](docs/imagens/novidades.gif)
 
 | | |
 |---|---|
