@@ -1,6 +1,6 @@
 ---
 name: grifo
-description: Grifo. Transforma arquivos Markdown (.md) em uma página de leitura com resumo ligado aos trechos originais, diagrama do sistema para documentos técnicos (com fluxos animados, grupos e tabelas do banco), modo apresentação, comparação entre versões, índice, busca, marcações com anotações, botões de copiar e mapa mental interativo. Use sempre que a pessoa enviar ou colar um .md longo e quiser ler melhor, visualizar, entender, organizar, resumir ou ver como mapa mental, mesmo sem citar a skill. Exemplos - "abre esse md", "tá difícil de ler", "faz um mapa mental disso", "deixa esse markdown mais bonito", "make this markdown readable". Não use para escrever um .md novo, corrigir o texto de um .md ou converter para Word ou PDF.
+description: Grifo. Transforma arquivos Markdown (.md) em uma página de leitura com resumo ligado aos trechos originais, diagrama do sistema para documentos técnicos (com fluxos animados, grupos e tabelas do banco), perguntas ao documento, modo apresentação, comparação entre versões (texto e arquitetura), interface em português ou inglês, índice, busca, marcações com anotações, botões de copiar e mapa mental interativo. Use sempre que a pessoa enviar ou colar um .md longo e quiser ler melhor, visualizar, entender, organizar, resumir ou ver como mapa mental, mesmo sem citar a skill. Exemplos - "abre esse md", "tá difícil de ler", "faz um mapa mental disso", "deixa esse markdown mais bonito", "make this markdown readable". Não use para escrever um .md novo, corrigir o texto de um .md ou converter para Word ou PDF.
 ---
 
 # Grifo
@@ -82,10 +82,12 @@ A pessoa recebeu um .md grande, muitas vezes gerado por IA, e quer entendê-lo s
 
    `${CLAUDE_SKILL_DIR}` é a pasta desta skill. Não há nada para instalar: basta o Python 3. O script imprime só um resumo do que fez; não leia `assets/` nem a página gerada, que são grandes e não ajudam na tarefa.
 
+   A interface segue o idioma do navegador (português ou inglês). Se a pessoa conversa com você em inglês, acrescente `--idioma en`; em português, `--idioma pt`.
+
    Deixe de fora `--resumo`, `--mapa` ou `--arquitetura` se não os escreveu. Vários arquivos cabem na mesma página: liste todos e, para os que não são o primeiro, use `--resumo outro.md=resumo2.md`. Links entre os arquivos funcionam. O script avisa quando há poucos títulos.
 
 7. **Entregue.**
-   - Havendo ferramenta de artifact, publique `leitor.html` a partir do arquivo, servido como `index.html`, com as capacidades `downloads` (exportar em PDF, Word, HTML ou Markdown e baixar o mapa como imagem) e `sample` (explicar um trecho, resumir e montar mapa de outros arquivos abertos na página), se existirem. A página só chama o Claude quando a pessoa clica, e o uso conta na conta de quem clicou. Sem `sample`, esses botões não aparecem e o resto funciona. O artifact nasce privado.
+   - Havendo ferramenta de artifact, publique `leitor.html` a partir do arquivo, servido como `index.html`, com as capacidades `downloads` (exportar em PDF, Word, HTML ou Markdown e baixar o mapa como imagem) e `sample` (responder perguntas sobre o documento, explicar um trecho, resumir e montar mapa de outros arquivos abertos na página), se existirem. A página só chama o Claude quando a pessoa clica, e o uso conta na conta de quem clicou. Sem `sample`, esses botões não aparecem e o resto funciona. O artifact nasce privado.
    - Se a pessoa disse que o conteúdo é confidencial, ou se não houver artifact, envie o arquivo HTML. Ele abre em qualquer navegador, inclusive para exportar e sem internet, porque as bibliotecas e fontes já vão dentro dele. Os botões que usam o Claude não aparecem.
 
 8. **Responda em poucas linhas:** o ponto principal do documento, algo que mereça atenção (contradição, prazo, lacuna, um serviço sem dono ou uma dependência que o texto não explica) e que há leitura, mapa e, se fez, o diagrama do sistema na página. Não repita o resumo inteiro nem liste as funções.
@@ -97,4 +99,4 @@ A pessoa recebeu um .md grande, muitas vezes gerado por IA, e quer entendê-lo s
 - Se pedirem outra cor ou fonte, altere o HTML gerado, nas variáveis `:root` do início, e não o modelo.
 - As marcações, anotações e edições feitas na página ficam no navegador da pessoa. Você não as vê: se ela quiser usá-las na conversa, peça para clicar em "Copiar marcações" e colar aqui.
 - O texto original não muda. Se notar erros nele, aponte na resposta.
-- A página também apresenta o documento em tela cheia (uma tela por seção), mostra fórmulas `$...$`, amplia diagramas Mermaid, deixa renomear e mover títulos e itens pelo mapa e compara dois documentos abertos. Se a pessoa pedir algo assim, aponte o botão em vez de gerar outro arquivo.
+- A página também apresenta o documento em tela cheia (uma tela por seção), mostra fórmulas `$...$`, amplia diagramas Mermaid, deixa renomear e mover títulos e itens pelo mapa e compara dois documentos abertos, inclusive o diagrama do sistema entre duas versões. Com o Claude, a pessoa também pode fazer perguntas ao documento, com respostas que citam os trechos. Se a pessoa pedir algo assim, aponte o botão em vez de gerar outro arquivo.

@@ -4,7 +4,7 @@ Read, understand and highlight huge Markdown files.
 
 So much arrives as `.md` now: AI answers, specs, plans, architecture docs. Grifo turns that file into a page that is pleasant to read, with a summary that links back to the text, a mind map, a hand-drawn system diagram for technical documents with animated flows, a presentation mode, side-by-side comparison of versions, highlights and export to PDF or Word. It works as a skill for Claude and as a single HTML file that opens offline in any browser.
 
-*Grifo* is Portuguese for both "highlight" and "griffin". The interface is in Portuguese for now.
+*Grifo* is Portuguese for both "highlight" and "griffin". The interface is in English and Portuguese: it follows your browser's language, and the **EN/PT** button switches it. Your documents are never translated.
 
 ![Grifo's reading view: outline on the left, document title and a summary written by Claude](docs/imagens/leitura.png)
 
@@ -15,6 +15,7 @@ So much arrives as `.md` now: AI answers, specs, plans, architecture docs. Grifo
 | | |
 |---|---|
 | **Summary you can check.** Claude summarizes the document, and every point has a "ver no texto" link that jumps to and highlights the exact passage it came from. Quotes that do not exist in the document are rejected. | ![A summary link highlighting the original passage in the text](docs/imagens/ver-no-texto.png) |
+| **Ask the document.** Type a question and Claude answers from the document only, with a "see in text" link after each claim. Links are created only for passages that really exist, and answers stay saved with the document. | ![A question about Spotify answered with links to the passages](docs/imagens/perguntar.png) |
 | **System diagram.** For technical documents, a hand-drawn, whiteboard-style system design: services, gateways, databases, queues and external APIs, with arrows for calls and events and sticky notes for risks. Click a component to see what it calls, what calls it and the passage that backs it. Drag components to rearrange them. Copy it as Mermaid, save it as an image or open it in Excalidraw. | ![System diagram with the panel of a selected component](docs/imagens/sistema-detalhe.png) |
 | **Animated flows.** When the document walks through a request step by step, play it on the diagram: each step lights up its arrow, shows its text and links to the passage. Switch to a sequence diagram with one click. | ![A step of the order flow highlighted on the diagram](docs/imagens/fluxo.png) |
 | **Overview and detail.** Large systems open as one block per group (backend, data, platform), and a click expands a group. Components the document calls planned are dashed, and deprecated ones are grey and struck through. | ![Overview of Spotify with one block per group](docs/imagens/visao-geral.png) |
@@ -23,8 +24,10 @@ So much arrives as `.md` now: AI answers, specs, plans, architecture docs. Grifo
 | **Highlights and notes.** Select any passage to highlight it, add a note, copy it or ask Claude to explain it in plain words. Copy all highlights at once, grouped by section. | ![A highlighted passage with a note being written](docs/imagens/marcacoes.png) |
 | **Present.** Full-screen slides: a cover, the summary, one slide per section and the system diagram. Use the arrow keys. | ![A section shown as a slide](docs/imagens/apresentacao.png) |
 | **Compare versions.** Open two versions of a document and see which sections are new, gone or changed, then every changed line. | ![Two versions of a document compared line by line](docs/imagens/comparar.png) |
+| **Compare architectures.** When both versions have a system diagram, the **System** tab of the comparison draws one diagram with new components and connections in green, removed ones dashed in red and changed ones in orange, and lists what changed, such as a new technology. | ![Two versions of an architecture compared on one diagram](docs/imagens/comparar-sistema.png) |
 | **Export.** PDF, Word, HTML or Markdown, with the summary, highlights, mind map and system diagram if you want them. | ![Export dialog with format and content options](docs/imagens/exportar.png) |
 | **Light and dark.** A theme button switches between automatic, light and dark. Works on phones too. | ![System diagram in dark theme](docs/imagens/tema-escuro.png) |
+| **English and Portuguese.** The whole interface, exports included, follows the browser's language. | ![The order flow with the interface in English](docs/imagens/ingles.png) |
 
 Also: outline, search, collapsible sections, copy buttons on every section, table and code block, math written as `$...$`, Mermaid diagrams you can enlarge, renaming and reordering headings and list items from the mind map, edits that survive a reload, and several documents open at once.
 
@@ -77,7 +80,7 @@ If you already uploaded the skill to your Claude account, recent versions of Cla
 python3 skill/grifo/scripts/montar.py document.md -o page.html
 ```
 
-Use `--resumo` and `--mapa` to add a summary and a mind map written in Markdown, and `--arquitetura` to add a system diagram written in JSON (see `exemplos/plataforma-de-pedidos.arquitetura.json`). The script checks that every passage quoted in the summary, and every component in the diagram, exists in the document, and stops if one does not.
+Use `--idioma en` or `--idioma pt` to fix the interface language (by default it follows the browser), `--resumo` and `--mapa` to add a summary and a mind map written in Markdown, and `--arquitetura` to add a system diagram written in JSON (see `exemplos/plataforma-de-pedidos.arquitetura.json`). The script checks that every passage quoted in the summary, and every component in the diagram, exists in the document, and stops if one does not.
 
 The JSON can also describe step-by-step flows, groups, and planned or deprecated components; see `exemplos/como-funciona-o-spotify.arquitetura.json`.
 
@@ -92,7 +95,7 @@ The exception is the Claude features. They run only when you click them, and the
 | Feature | In the browser | Published in Claude |
 |---|---|---|
 | Reading, mind map, highlights and export | Yes | Yes |
-| Summarize, explain, map and draw the system with Claude | No | Yes, using the account of whoever clicks |
+| Summarize, ask, explain, map and draw the system with Claude | No | Yes, using the account of whoever clicks |
 
 ## Known limits
 

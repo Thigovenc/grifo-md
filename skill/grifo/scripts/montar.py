@@ -152,6 +152,7 @@ def main():
     a.add_argument("arquivos", nargs="+")
     a.add_argument("-o", "--saida", default="leitor.html")
     a.add_argument("--titulo")
+    a.add_argument("--idioma", choices=["auto", "pt", "en"], default="auto", help="idioma da interface; auto segue o navegador")
     a.add_argument("--resumo", action="append", default=[])
     a.add_argument("--mapa", action="append", default=[])
     a.add_argument("--arquitetura", action="append", default=[])
@@ -184,7 +185,7 @@ def main():
     titulo = html.escape(x.titulo or Path(docs[0]["name"]).stem)
     partes = modelo.split("__DOCS__")
     assert len(partes) == 2, "modelo danificado"
-    Path(x.saida).write_text(partes[0].replace("__TITLE__", titulo) + dados + partes[1], "utf-8")
+    Path(x.saida).write_text(partes[0].replace("__TITLE__", titulo).replace("__IDIOMA__", x.idioma) + dados + partes[1], "utf-8")
     print(f"Pronto: {Path(x.saida).resolve()}")
 
 

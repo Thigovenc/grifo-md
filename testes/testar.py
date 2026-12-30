@@ -14,7 +14,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 pedidos = []
 CLAUDE = """
 const amostra = async (p, o = {}) => {
-  const t = p.startsWith('Resuma') ? 'Um **teste**.\\n\\n- Existe. [ver no texto](<#trecho=95% de (teste)>)\\n- Inventado. [ver no texto](<#trecho=isto não existe>)'
+  const t = p.startsWith('Responda') ? 'Cresce **rápido**. [ver no texto](<#trecho=95% de (teste)>) E isto não. [ver no texto](<#trecho=não está no texto>)'
+    : p.startsWith('Resuma') ? 'Um **teste**.\\n\\n- Existe. [ver no texto](<#trecho=95% de (teste)>)\\n- Inventado. [ver no texto](<#trecho=isto não existe>)'
     : p.startsWith('Explique') ? 'Explicação simples.' : '# Tema\\n## Um\\n- a\\n## Dois\\n- b';
   o.onText?.({text: t, delta: t}); return {text: t, truncated: false};
 };
@@ -38,8 +39,8 @@ def confere(nome, ok):
     print("ok   " if ok else "FALHA", nome)
 
 
-async def abrir(nav, html, claude=False, largura=1280):
-    ctx = await nav.new_context(viewport={"width": largura, "height": 850}, accept_downloads=True,
+async def abrir(nav, html, claude=False, largura=1280, idioma="pt-BR"):
+    ctx = await nav.new_context(viewport={"width": largura, "height": 850}, accept_downloads=True, locale=idioma,
                                 permissions=["clipboard-read", "clipboard-write"])
     pg = await ctx.new_page()
     pg.on("pageerror", lambda e: confere(f"sem erro na página: {e}", False))
@@ -230,7 +231,33 @@ async def main():
         await pg.click("[data-view=map]"); await pg.click("#aimap"); await pg.wait_for_timeout(400)
         confere("mapa montado pelo Claude", await pg.locator("g[data-n]").count() == 5)
         await pg.click("#varq"); await pg.click("#aigo"); await pg.wait_for_timeout(500)
+        await pg.click("[data-view=read]"); await pg.fill("#askQ", "Como cresce?"); await pg.press("#askQ", "Enter"); await pg.wait_for_timeout(400)
+        confere("pergunta ao documento com trecho conferido", await pg.locator("#askL a").count() == 1 and "Como cresce?" in await pg.inner_text("#askL"))
+        await pg.reload(); await pg.wait_for_timeout(700)
+        confere("resposta fica guardada", "rápido" in await pg.inner_text("#askL"))
+        await pg.click("#varq"); await pg.wait_for_timeout(200)
         confere("Claude monta o sistema e o inventado sai", await pg.locator("#ag g[data-a]").count() == 2 and "1 componente foi descartado" in await pg.inner_text("#anote"))
+
+        # comparar o sistema entre versões
+        v1, v2 = tmp / "v1.md", tmp / "v2.md"
+        v1.write_text(compose.read_text("utf-8"), "utf-8")
+        v2.write_text("# Local\n\n```yaml\nservices:\n  api:\n    build: .\n    depends_on: [db, fila]\n  db:\n    image: postgres:17\n  fila:\n    image: rabbitmq:3\n```\n", "utf-8")
+        pc = await abrir(nav, html)
+        await pc.set_input_files("#file", str(v1)); await pc.wait_for_timeout(300); await pc.set_input_files("#file", str(v2)); await pc.wait_for_timeout(400)
+        await pc.click("#compare"); await pc.select_option("#cmsel", label="v1.md"); await pc.click("[data-cm=sys]"); await pc.wait_for_timeout(300)
+        lado = await pc.inner_text("#cms")
+        confere("compara o diagrama entre versões", "fila" in lado.split("Componentes removidos")[0] and "cache" in lado.split("Componentes removidos")[1] and "postgres:16 → postgres:17" in lado
+                 and await pc.locator("#cmd svg").count() == 1)
+        await pc.close()
+
+        # em inglês
+        pe = await abrir(nav, html, idioma="en-US")
+        confere("interface em inglês quando o navegador está em inglês", await pe.inner_text("[data-view=read]") == "Read" and "words" in await pe.inner_text("#info")
+                 and await pe.get_attribute("#q", "placeholder") == "Search the text")
+        confere("o documento não é traduzido", "agendamento" in await pe.inner_text("#ttl"))
+        await pe.click("#langB"); await pe.wait_for_timeout(900)
+        confere("botão troca para português", await pe.inner_text("[data-view=read]") == "Leitura")
+        await pe.close()
 
         # celular
         pg = await abrir(nav, html, largura=390)
