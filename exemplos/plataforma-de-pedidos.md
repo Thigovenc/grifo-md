@@ -57,6 +57,50 @@ services:
     image: redis:7
 ```
 
+## Banco de dados
+
+O serviço de pedidos grava no PostgreSQL com este esquema:
+
+```sql
+CREATE TABLE clientes (
+  id BIGSERIAL PRIMARY KEY,
+  nome TEXT NOT NULL,
+  email TEXT UNIQUE NOT NULL,
+  criado_em TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE produtos (
+  id BIGSERIAL PRIMARY KEY,
+  sku TEXT UNIQUE NOT NULL,
+  nome TEXT NOT NULL,
+  preco_centavos INTEGER NOT NULL
+);
+
+CREATE TABLE pedidos (
+  id BIGSERIAL PRIMARY KEY,
+  cliente_id BIGINT NOT NULL REFERENCES clientes(id),
+  status TEXT NOT NULL,
+  total_centavos INTEGER NOT NULL,
+  criado_em TIMESTAMPTZ DEFAULT now()
+);
+
+CREATE TABLE itens_pedido (
+  pedido_id BIGINT REFERENCES pedidos(id),
+  produto_id BIGINT REFERENCES produtos(id),
+  quantidade INTEGER NOT NULL,
+  preco_centavos INTEGER NOT NULL,
+  PRIMARY KEY (pedido_id, produto_id)
+);
+
+CREATE TABLE pagamentos (
+  id BIGSERIAL PRIMARY KEY,
+  pedido_id BIGINT NOT NULL,
+  stripe_id TEXT,
+  status TEXT NOT NULL,
+  FOREIGN KEY (pedido_id) REFERENCES pedidos(id)
+);
+```
+
 ## Decisões
 
 | Decisão | Motivo | Status |

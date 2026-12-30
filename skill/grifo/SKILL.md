@@ -1,6 +1,6 @@
 ---
 name: grifo
-description: Grifo. Transforma arquivos Markdown (.md) em uma página de leitura com resumo ligado aos trechos originais, diagrama do sistema para documentos técnicos, índice, busca, marcações com anotações, botões de copiar e mapa mental interativo. Use sempre que a pessoa enviar ou colar um .md longo e quiser ler melhor, visualizar, entender, organizar, resumir ou ver como mapa mental, mesmo sem citar a skill. Exemplos - "abre esse md", "tá difícil de ler", "faz um mapa mental disso", "deixa esse markdown mais bonito", "make this markdown readable". Não use para escrever um .md novo, corrigir o texto de um .md ou converter para Word ou PDF.
+description: Grifo. Transforma arquivos Markdown (.md) em uma página de leitura com resumo ligado aos trechos originais, diagrama do sistema para documentos técnicos (com fluxos animados, grupos e tabelas do banco), modo apresentação, comparação entre versões, índice, busca, marcações com anotações, botões de copiar e mapa mental interativo. Use sempre que a pessoa enviar ou colar um .md longo e quiser ler melhor, visualizar, entender, organizar, resumir ou ver como mapa mental, mesmo sem citar a skill. Exemplos - "abre esse md", "tá difícil de ler", "faz um mapa mental disso", "deixa esse markdown mais bonito", "make this markdown readable". Não use para escrever um .md novo, corrigir o texto de um .md ou converter para Word ou PDF.
 ---
 
 # Grifo
@@ -62,7 +62,17 @@ A pessoa recebeu um .md grande, muitas vezes gerado por IA, e quer entendê-lo s
      "notes": [{"text": "Checkout para se o pagamentos cair", "near": "pagamentos", "trecho": "Se o pagamentos cair, o checkout para"}]
      ```
 
-   Se o único material for um docker-compose, pode pular este passo: a página monta o diagrama sozinha a partir dele. Escreva o JSON quando o texto disser mais que o compose (protocolos, eventos, sistemas externos).
+   - `flows` (opcional, até 3): fluxos que o texto descreve passo a passo, como uma lista numerada "o app chama o gateway, que chama...". A página anima cada passo sobre o diagrama e também o mostra como diagrama de sequência. Cada passo vai de um componente a outro, com `text` curto e `trecho` exato:
+
+     ```json
+     "flows": [{"name": "Fazer um pedido", "steps": [
+       {"from": "web", "to": "gateway", "text": "O app chama POST /pedidos no gateway.", "trecho": "O app chama POST /pedidos no gateway"}]}]
+     ```
+
+   - `groups` e `group` (opcional): com mais de 8 componentes, agrupe por camada, domínio ou time que o texto use (`"groups": [{"id": "backend", "name": "Backend"}]` e `"group": "backend"` em cada componente). A página ganha uma visão geral com um bloco por grupo, que se abre com um clique.
+   - `status` (opcional): `future` para o que o texto diz que ainda vai existir ou está em estudo, `deprecated` para o que está sendo desligado ou foi substituído. O padrão é `live`. `owner`: o time ou pessoa dona, só se o texto disser.
+
+   A página monta o diagrama sozinha a partir de docker-compose, manifests Kubernetes e Terraform no documento, e mostra uma aba "Dados" com as tabelas e chaves quando há `CREATE TABLE`. Se esse for o único material, pode pular este passo. Escreva o JSON quando o texto disser mais (protocolos, eventos, fluxos, sistemas externos).
 
 6. **Monte a página** com o script, que embute o texto sem alterá-lo:
 
@@ -87,3 +97,4 @@ A pessoa recebeu um .md grande, muitas vezes gerado por IA, e quer entendê-lo s
 - Se pedirem outra cor ou fonte, altere o HTML gerado, nas variáveis `:root` do início, e não o modelo.
 - As marcações, anotações e edições feitas na página ficam no navegador da pessoa. Você não as vê: se ela quiser usá-las na conversa, peça para clicar em "Copiar marcações" e colar aqui.
 - O texto original não muda. Se notar erros nele, aponte na resposta.
+- A página também apresenta o documento em tela cheia (uma tela por seção), mostra fórmulas `$...$`, amplia diagramas Mermaid, deixa renomear e mover títulos e itens pelo mapa e compara dois documentos abertos. Se a pessoa pedir algo assim, aponte o botão em vez de gerar outro arquivo.

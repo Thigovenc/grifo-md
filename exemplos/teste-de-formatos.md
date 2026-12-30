@@ -47,3 +47,11 @@ projeto/
 ## Fim
 
 linha https://exemplo.com/um/caminho/extremamente/longo/que/nao/quebra/de/jeito/nenhum/porque/nao/tem/espaco/algum/nele/mesmo
+
+## Fórmulas
+
+A energia é $E = mc^2$ e o preço continua R$ 10 ou US$20 sem virar fórmula.
+
+$$
+\int_0^1 x^2\,dx = \frac{1}{3}
+$$

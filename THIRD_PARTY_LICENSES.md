@@ -13,6 +13,7 @@ Grifo bundles the libraries and fonts below. The license texts are in [`skill/gr
 | pdfmake | 0.2.20 | PDF export | [MIT](skill/grifo/licencas/pdfmake.txt) |
 | docx | 9.5.1 | Word export | [MIT](skill/grifo/licencas/docx.txt) |
 | Rough.js | 4.6.6 | hand-drawn system diagram | [MIT](skill/grifo/licencas/rough.txt) |
+| KaTeX | 0.16.25 | math formulas | [MIT](skill/grifo/licencas/katex.txt) |
 
 These are the distributed builds, copied unmodified from npm. Some of them include dependencies of their own.
 

@@ -79,7 +79,7 @@ def embutir(assets):
         "__FONTES_TELA__": fonte("figtree.woff2", "Figtree") + fonte("figtree-italico.woff2", "Figtree", "italic")
         + fonte("jetbrains-mono.woff2", "JetBrains Mono") + fonte("virgil.woff2", "Grifo Hand"),
         "__FONTS__": (assets / "fontes-pdf.json").read_text("utf-8"),
-        "__LIBS__": json.dumps({n: b64(gzip.compress(js(n).encode(), 9, mtime=0)) for n in ("mermaid", "pdfmake", "docx")}),
+        "__LIBS__": json.dumps({n: b64(gzip.compress(js(n).encode(), 9, mtime=0)) for n in ("mermaid", "pdfmake", "docx", "katex")}),
         "__MARKED__": embutido("marked"), "__ROUGH__": embutido("rough"), "__DOMPURIFY__": embutido("dompurify"), "__HIGHLIGHT__": embutido("highlight"),
     }
     modelo = (assets / "leitor.html").read_text("utf-8")
@@ -122,9 +122,28 @@ def arquitetura(texto, src, nome):
     for e in arestas:
         if not isinstance(e, dict) or e.get("from") not in ids or e.get("to") not in ids:
             erros.append(f"ligação entre componentes que não existem: {e!r}")
+    grupos = {g.get("id") for g in a.get("groups") or [] if isinstance(g, dict) and g.get("id")}
+    for n in nos:
+        if not isinstance(n, dict):
+            continue
+        if n.get("group") and n["group"] not in grupos:
+            erros.append(f"{n.get('id')}: grupo {n['group']!r} não está em \"groups\"")
+        if n.get("status", "live") not in ("live", "future", "deprecated"):
+            erros.append(f"{n.get('id')}: status deve ser live, future ou deprecated")
+    fluxos = a.get("flows") or []
+    for f in fluxos:
+        passos = f.get("steps") if isinstance(f, dict) else None
+        if not isinstance(passos, list) or len(passos) < 2:
+            erros.append(f"fluxo {f.get('name') if isinstance(f, dict) else f!r}: precisa de pelo menos 2 passos")
+            continue
+        for s in passos:
+            if not isinstance(s, dict) or s.get("from") not in ids or s.get("to") not in ids or not s.get("text"):
+                erros.append(f"fluxo {f.get('name')!r}: passo com componente que não existe ou sem text: {s!r}")
+            elif not simples(str(s.get("trecho") or "")) or simples(str(s.get("trecho") or "")) not in base:
+                erros.append(f"fluxo {f.get('name')!r}: trecho não está no documento: {s.get('trecho')!r}")
     if erros:
         sys.exit(f"Arquitetura de {nome}: corrija e rode de novo. Se um trecho não existe, confira se o componente está mesmo no texto.\n  - " + "\n  - ".join(erros))
-    print(f"Arquitetura de {nome}: {len(nos)} componentes e {len(arestas)} ligações conferidos")
+    print(f"Arquitetura de {nome}: {len(nos)} componentes, {len(arestas)} ligações e {len(fluxos)} fluxos conferidos")
     return a
 
 

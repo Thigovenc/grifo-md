@@ -6,7 +6,7 @@
 
 Toda a internet fica bloqueada, e o teste falha se a página tentar usá-la. As respostas do Claude são simuladas.
 """
-import asyncio, subprocess, sys, tempfile, zipfile
+import asyncio, json, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 from playwright.async_api import async_playwright
 
@@ -76,6 +76,12 @@ async def main():
     ruim.write_text("- x [v](<#trecho=frase inventada>)", "utf-8")
     r = subprocess.run([*montar, str(ex / "plano-de-lancamento.md"), "-o", str(tmp / "x.html"), "--resumo", str(ruim)], capture_output=True)
     confere("montar.py recusa citação inventada", r.returncode != 0)
+    sp = tmp / "spotify.html"
+    subprocess.run([*montar, str(ex / "como-funciona-o-spotify.md"), "-o", str(sp), "--arquitetura", str(ex / "como-funciona-o-spotify.arquitetura.json")], check=True, stdout=subprocess.DEVNULL)
+    k8s = tmp / "k8s.md"
+    k8s.write_text("# Cluster\n\n```yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: api\nspec:\n  template:\n    spec:\n      containers:\n        - name: api\n          image: loja/api:2\n          env:\n            - name: DB_HOST\n              value: postgres\n---\napiVersion: apps/v1\nkind: StatefulSet\nmetadata:\n  name: postgres\nspec:\n  template:\n    spec:\n      containers:\n        - name: db\n          image: postgres:16\n---\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: borda\nspec:\n  rules:\n    - http:\n        paths:\n          - backend:\n              service:\n                name: api\n```\n", "utf-8")
+    tf = tmp / "tf.md"
+    tf.write_text('# Infra\n\n```hcl\nresource "aws_lambda_function" "pedidos" {\n  environment { variables = { FILA = aws_sqs_queue.eventos.url, TABELA = aws_dynamodb_table.pedidos.name } }\n}\nresource "aws_sqs_queue" "eventos" {\n  name = "eventos"\n}\nresource "aws_dynamodb_table" "pedidos" {\n  name = "pedidos"\n}\nresource "aws_iam_role" "papel" {}\n```\n', "utf-8")
     corrido = tmp / "corrido.md"
     corrido.write_text("<script>window.INVADIU=1</script><img src=x onerror=\"window.INVADIU=1\">\n\n" + "Texto com 95% de (teste) e mais palavras. " * 30 + "\n\nA API grava no banco de dados, publica na fila e o worker lê do cache pelo gateway.", "utf-8")
 
@@ -113,7 +119,7 @@ async def main():
         # sistema
         confere("sem aba Sistema em documento não técnico", not await pg.is_visible("#varq"))
         await pg.click("#docs li:nth-child(3) .d"); await pg.wait_for_timeout(400); await pg.click("#varq"); await pg.wait_for_timeout(400)
-        confere("diagrama do sistema com 13 componentes", await pg.locator("#ag g[data-a]").count() == 13)
+        confere("diagrama do sistema com 14 componentes, um deles futuro", await pg.locator("#ag g[data-a]").count() == 14 and await pg.locator("#ag g[aria-label*=futuro]").count() == 1)
         await pg.click('#ag g[aria-label^="Serviço de pedidos"]'); await pg.wait_for_timeout(200)
         confere("painel mostra as ligações", "gRPC" in await pg.inner_text("#apb"))
         await pg.click("#apgo"); await pg.wait_for_timeout(300)
@@ -121,6 +127,32 @@ async def main():
         await pg.click("#varq"); await pg.click("#amer"); await pg.wait_for_timeout(200)
         mer = await pg.evaluate("navigator.clipboard.readText()")
         confere("copia o diagrama em Mermaid", mer.startswith("```mermaid\nflowchart LR") and "-.->" in mer)
+        await pg.click("#aflow"); await pg.wait_for_timeout(200)
+        confere("fluxo com os passos numerados", await pg.locator("#ag g[data-s]").count() == 7 and await pg.inner_text("#fstep") == "Passo 1 de 7")
+        await pg.click("#fnext"); await pg.click("#fnext")
+        confere("passo do fluxo acende a ligação", await pg.locator("#ag g.flowing").count() >= 1 and "gRPC" in await pg.inner_text("#ftext"))
+        await pg.click("#fsrc"); await pg.wait_for_timeout(300)
+        confere("passo leva ao trecho", await pg.inner_text("mark.src") == "O serviço de pedidos chama o serviço de pagamentos via gRPC")
+        await pg.click("#varq"); await pg.wait_for_timeout(200)
+        confere("fluxo continua aberto ao voltar", await pg.is_visible("#fcard"))
+        await pg.click("#fseq"); await pg.wait_for_timeout(200)
+        await pg.click("#amer"); await pg.wait_for_timeout(200)
+        confere("fluxo vira diagrama de sequência", (await pg.evaluate("navigator.clipboard.readText()")).startswith("```mermaid\nsequenceDiagram"))
+        await pg.click("#fclose")
+        caixa = await pg.locator('#ag g[data-a][aria-label^="Redis"]').bounding_box()
+        await pg.mouse.move(caixa["x"] + 20, caixa["y"] + 20); await pg.mouse.down(); await pg.mouse.move(caixa["x"] + 180, caixa["y"] + 120, steps=6); await pg.mouse.up()
+        await pg.reload(); await pg.wait_for_timeout(700); await pg.click("#varq"); await pg.wait_for_timeout(400)
+        confere("componente arrastado fica no lugar", await pg.is_visible("#areset"))
+        await pg.click("#areset"); confere("volta ao arranjo automático", not await pg.is_visible("#areset"))
+        async with pg.expect_download() as d:
+            await pg.click("#aexc")
+        exc = json.loads(Path(await (await d.value).path()).read_text("utf-8"))
+        confere("exporta para o Excalidraw", exc["type"] == "excalidraw" and sum(e["type"] == "arrow" for e in exc["elements"]) == 13)
+        await pg.click("[data-am=data]"); await pg.wait_for_timeout(300)
+        confere("tabelas do SQL viram diagrama de dados", await pg.locator("#ag g[data-t2]").count() == 5 and "5 tabelas" in await pg.inner_text("#anote"))
+        await pg.click('#ag g[aria-label="Tabela itens_pedido"]')
+        confere("tabela mostra as chaves", "aponta para produtos" in await pg.inner_text("#apb"))
+        await pg.click("#acl"); await pg.click("[data-am=sys]")
         await pg.click("[data-view=map]"); await pg.click('[data-lv="99"]')
         confere("mapa inclui tabela e código", await pg.locator('#g g[aria-label^="Tabela: Decisão"]').count() == 1 and await pg.locator('#g g[aria-label^="Código yaml"]').count() == 1)
         await pg.click("#export"); await pg.click("#exF [value=pdf]")
@@ -132,7 +164,43 @@ async def main():
             await pg.click("#exNo")
         await pg.set_input_files("#file", str(compose)); await pg.wait_for_timeout(500); await pg.click("#varq"); await pg.wait_for_timeout(300)
         confere("diagrama sai do docker-compose", await pg.locator("#ag g[data-a]").count() == 3 and "docker-compose" in await pg.inner_text("#anote"))
+        for f, n in ((k8s, 3), (tf, 3)):
+            await pg.set_input_files("#file", str(f)); await pg.wait_for_timeout(500); await pg.click("#varq"); await pg.wait_for_timeout(300)
+            confere(f"diagrama sai do {f.stem}", await pg.locator("#ag g[data-a]").count() == n and await pg.locator("#ag path[marker-end], #ag g:not([data-a]) path").count() > 0)
         await pg.click("[data-view=read]")
+
+        # leitura: fórmulas, diagrama ampliado, apresentação, comparar
+        await pg.click("#docs li:nth-child(2) .d"); await pg.wait_for_timeout(900)
+        confere("fórmulas em MathML", await pg.locator("#art math").count() == 2 and "R$ 10" in await pg.inner_text("#art"))
+        await pg.click("#docs li:nth-child(1) .d"); await pg.wait_for_timeout(900)
+        await pg.click(".dia"); await pg.wait_for_timeout(200)
+        confere("diagrama ampliado", await pg.is_visible("#zv") and await pg.locator("#zvb svg").count() == 1)
+        await pg.keyboard.press("Escape")
+        await pg.click("#present"); await pg.wait_for_timeout(300); await pg.keyboard.press("ArrowRight")
+        confere("apresentação com uma tela por seção", (await pg.inner_text("#shc")).startswith("2 / ") and "Resumo" in await pg.inner_text("#shs h1"))
+        await pg.keyboard.press("Escape")
+        confere("sai da apresentação", not await pg.is_visible("#show"))
+        await pg.click("[data-view=map]"); await pg.click('[data-lv="2"]'); await pg.click('g[aria-label="Riscos"]')
+        await pg.click("#pren"); await pg.fill("#pin", "Riscos e cuidados"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(300)
+        confere("renomeia pelo mapa", "## Riscos e cuidados" in await pg.input_value("#src"))
+        await pg.click('g[aria-label="Riscos e cuidados"]'); await pg.click("#pup"); await pg.wait_for_timeout(300)
+        t = await pg.input_value("#src")
+        confere("move pelo mapa", t.index("## Riscos e cuidados") < t.index("## O que falta fazer"))
+        await pg.click("[data-view=read]"); await pg.click("#compare"); await pg.wait_for_timeout(300)
+        await pg.select_option("#cmsel", label="teste-de-formatos.md"); await pg.wait_for_timeout(300)
+        confere("compara dois documentos", await pg.locator("#cmb .ad").count() > 10 and "Seções novas" in await pg.inner_text("#cms"))
+        await pg.keyboard.press("Escape")
+        await pg.click("[data-view=raw]"); await pg.click("#undoEd"); await pg.click("[data-view=read]")
+
+        # grupos
+        ps = await abrir(nav, sp)
+        await ps.click("#varq"); await ps.wait_for_timeout(500); await ps.click("[data-al=overview]"); await ps.wait_for_timeout(300)
+        confere("visão geral junta os grupos", await ps.locator("#ag g[data-a][aria-label$=Grupo]").count() == 3)
+        await ps.click('#ag g[aria-label^="Backend de serviços"]'); await ps.click("#apgo"); await ps.wait_for_timeout(300)
+        confere("abre um grupo", await ps.locator('#ag g[aria-label^="Serviço de contas"]').count() == 1)
+        await ps.click("[data-al=all]")
+        confere("componente descontinuado marcado", await ps.locator("#ag g[aria-label*=descontinuado]").count() == 1)
+        await ps.close()
 
         # exportação, fora do Claude
         for doc in (1, 2):
