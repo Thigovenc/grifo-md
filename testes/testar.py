@@ -86,6 +86,24 @@ async def main():
     corrido = tmp / "corrido.md"
     corrido.write_text("<script>window.INVADIU=1</script><img src=x onerror=\"window.INVADIU=1\">\n\n" + "Texto com 95% de (teste) e mais palavras. " * 30 + "\n\nA API grava no banco de dados, publica na fila e o worker lê do cache pelo gateway.", "utf-8")
 
+    # modo explorar: inventário de repositório e conferência do relatório
+    repo = tmp / "repo"
+    (repo / "src").mkdir(parents=True)
+    (repo / "package.json").write_text('{"name": "loja", "dependencies": {"express": "4"}, "scripts": {"start": "node src/app.js"}}', "utf-8")
+    (repo / "src" / "app.js").write_text("const app = express()\napp.get('/pedidos', h)\napp.post('/pedidos', h)\napp.listen(3000)\n", "utf-8")
+    (repo / "compose.yml").write_text("services:\n  api:\n    build: .\n  db:\n    image: postgres:16\n", "utf-8")
+    (repo / ".env").write_text("SECRET_KEY=valor-que-nao-pode-aparecer-123\nDATABASE_URL=postgres://x\n", "utf-8")
+    inv = subprocess.run([sys.executable, str(RAIZ / "skill/grifo/scripts/inventario.py"), str(repo)], capture_output=True, text=True).stdout
+    confere("inventário acha rotas, entrada e infraestrutura", "POST   /pedidos" in inv and "src/app.js (Express)" in inv and "compose.yml" in inv)
+    confere("inventário mostra só o nome das variáveis", "SECRET_KEY" in inv and "valor-que-nao-pode-aparecer" not in inv)
+    conf = [sys.executable, str(RAIZ / "skill/grifo/scripts/conferir.py")]
+    bons = [subprocess.run([*conf, str(ex / f)], capture_output=True, text=True) for f in ("explorar-full-stack-fastapi-template.md", "explorar-cadeia-do-cafe.md")]
+    confere("relatórios de exemplo passam na conferência", all(r.returncode == 0 and "Tudo certo" in r.stdout for r in bons))
+    fraco = tmp / "fraco.md"
+    fraco.write_text("# Título\n\nCurto.\n\n## Parte 1\n\nTalvez. Provavelmente. Parece que sim. Talvez não.\n\n#### Pulo\n\nTODO\n", "utf-8")
+    r = subprocess.run([*conf, str(fraco)], capture_output=True, text=True)
+    confere("conferência aponta o que falta", r.returncode == 1 and "Fontes" in r.stdout and "resumo no topo" in r.stdout and "Pula de nível" in r.stdout and "genérico" in r.stdout)
+
     async with async_playwright() as p:
         nav = await p.chromium.launch()
         pg = await abrir(nav, html)

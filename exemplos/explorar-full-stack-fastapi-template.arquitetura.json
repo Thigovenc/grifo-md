@@ -1,0 +1,53 @@
+{
+ "groups": [
+  {"id": "app", "name": "Aplicação"},
+  {"id": "dados", "name": "Dados e apoio"},
+  {"id": "entrega", "name": "Infraestrutura"}
+ ],
+ "nodes": [
+  {"id": "navegador", "name": "Navegador", "type": "client", "tech": "painel React", "desc": "Onde a pessoa usa o painel; guarda o token no localStorage.", "trecho": "O navegador fala com um único serviço, o backend"},
+  {"id": "traefik", "name": "Traefik", "type": "gateway", "tech": "v3.7", "desc": "Proxy reverso que termina o HTTPS no deploy próprio.", "trecho": "proxy reverso que lê as etiquetas dos contêineres no Docker", "group": "entrega"},
+  {"id": "backend", "name": "Backend", "type": "service", "tech": "FastAPI, Python 3.14", "desc": "API em /api/v1 e o painel compilado na raiz.", "trecho": "expõe a API em `/api/v1` e serve o frontend compilado", "group": "app"},
+  {"id": "postgres", "name": "PostgreSQL", "type": "database", "tech": "18", "desc": "Tabelas user e item, criadas por migrações do Alembic.", "trecho": "o banco da aplicação, acessado pelo SQLModel", "group": "dados"},
+  {"id": "adminer", "name": "Adminer", "type": "service", "tech": "", "desc": "Interface web do banco, num subdomínio.", "trecho": "interface web para inspecionar o banco", "group": "dados"},
+  {"id": "smtp", "name": "Servidor de e-mail", "type": "external", "tech": "SMTP", "desc": "Envia os e-mails de recuperação de senha.", "trecho": "envia e-mails por SMTP"},
+  {"id": "mailpit", "name": "Mailpit", "type": "service", "tech": "só no desenvolvimento", "desc": "Captura os e-mails em vez de entregá-los.", "trecho": "captura os e-mails enviados, em vez de entregá-los", "group": "dados"},
+  {"id": "sentry", "name": "Sentry", "type": "external", "tech": "opcional", "desc": "Recebe os erros fora do desenvolvimento.", "trecho": "recebe os erros quando `SENTRY_DSN` está definido"},
+  {"id": "actions", "name": "GitHub Actions", "type": "worker", "tech": "deploy.yml", "desc": "Compila o frontend, migra o banco e publica.", "trecho": "dispara o workflow `deploy.yml` no GitHub Actions", "group": "entrega"},
+  {"id": "cloud", "name": "FastAPI Cloud", "type": "external", "tech": "Neon ou Supabase", "desc": "Destino padrão de publicação.", "trecho": "destino padrão de publicação, com o banco no Neon ou no Supabase", "group": "entrega"}
+ ],
+ "edges": [
+  {"from": "navegador", "to": "traefik", "label": "HTTPS"},
+  {"from": "traefik", "to": "backend", "label": "HTTP"},
+  {"from": "traefik", "to": "adminer", "label": "subdomínio"},
+  {"from": "backend", "to": "postgres", "label": "SQLModel"},
+  {"from": "adminer", "to": "postgres", "label": "SQL"},
+  {"from": "backend", "to": "smtp", "label": "SMTP"},
+  {"from": "backend", "to": "mailpit", "label": "SMTP (dev)"},
+  {"from": "backend", "to": "sentry", "label": "erros", "async": true},
+  {"from": "actions", "to": "postgres", "label": "migrações"},
+  {"from": "actions", "to": "cloud", "label": "fastapi deploy"}
+ ],
+ "notes": [
+  {"text": "Senhas padrão changethis no .env versionado", "near": "backend", "trecho": "traz três valores `changethis`"},
+  {"text": "Banco precisa aceitar conexões dos runners do GitHub", "near": "actions", "trecho": "o PostgreSQL precisa aceitar conexões dos runners do GitHub"},
+  {"text": "Adminer público, protegido só pela senha do banco", "near": "adminer", "trecho": "protegido só pela senha do banco"}
+ ],
+ "flows": [
+  {"name": "Entrar no painel", "steps": [
+   {"from": "navegador", "to": "backend", "text": "O painel envia e-mail e senha em POST /login/access-token.", "trecho": "O painel envia e-mail e senha ao backend"},
+   {"from": "backend", "to": "postgres", "text": "O backend procura o usuário pelo e-mail.", "trecho": "O backend procura o usuário no PostgreSQL pelo e-mail"},
+   {"from": "backend", "to": "postgres", "text": "Confere a senha com Argon2 e, se preciso, grava o hash novo.", "trecho": "O backend confere a senha com Argon2"},
+   {"from": "backend", "to": "navegador", "text": "Devolve um JWT válido por 8 dias.", "trecho": "O backend devolve ao painel um JWT"}
+  ]},
+  {"name": "Recuperar a senha", "steps": [
+   {"from": "navegador", "to": "backend", "text": "O painel pede a recuperação para um e-mail.", "trecho": "O painel pede ao backend a recuperação"},
+   {"from": "backend", "to": "smtp", "text": "Se o e-mail existe, o backend envia o link com um token de 48 horas.", "trecho": "o backend gera um token de redefinição e envia o link por SMTP"},
+   {"from": "navegador", "to": "backend", "text": "A pessoa abre o link e envia a senha nova com o token.", "trecho": "o painel envia o token e a senha nova ao backend"}
+  ]},
+  {"name": "Publicar no FastAPI Cloud", "steps": [
+   {"from": "actions", "to": "postgres", "text": "O workflow aplica as migrações e cria o primeiro superusuário.", "trecho": "aplica as migrações do Alembic no PostgreSQL"},
+   {"from": "actions", "to": "cloud", "text": "O workflow publica com fastapi deploy.", "trecho": "O workflow publica com `fastapi deploy`"}
+  ]}
+ ]
+}

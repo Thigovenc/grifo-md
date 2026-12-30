@@ -58,7 +58,7 @@ input,textarea{background:var(--panel);border:1px solid transparent;border-radiu
 #bar{position:absolute;left:0;bottom:-2px;height:4px;background:var(--ink);width:0;border-radius:0 4px 4px 0}
 #openToc{display:none;padding:0 11px}
 @media(max-width:940px){#openToc{display:flex}}
-#tema span{display:none}#tema{padding:0 11px}#langB{padding:0 10px;font:700 13px var(--ui);letter-spacing:.04em;color:var(--soft)}@media(max-width:700px){.seg.v .i{display:none}}@media(max-width:860px){#paste span,#export span{display:none}.top h1 span{display:none}}
+#tema span{display:none}#tema{padding:0 11px}#langB{padding:0 10px;font:700 13px var(--ui);letter-spacing:.04em;color:var(--soft)}@media(max-width:700px){.seg.v .i{display:none}}@media(max-width:1380px){#paste span{display:none}#paste{padding:0 11px}}@media(max-width:860px){#paste span,#export span{display:none}.top h1 span{display:none}}
 @media(max-width:700px){.act{flex:none}.top{flex-wrap:wrap;padding:8px 16px 10px}.seg.v{order:9;flex:1 0 100%}.seg.v button{flex:1;padding:0 4px}}
 </style>
 <header class="top" id="top">
@@ -604,7 +604,7 @@ function openHl(h,focus){
 /* abre as seções e traz o trecho para o meio da tela, se ele estiver fora */
 function show(m){const s=m.closest('section');if(s)reveal(nodes[+s.id.slice(1)]);m.closest('details')?.setAttribute('open','');const r=m.getBoundingClientRect();if(r.top<$('top').offsetHeight+80||r.bottom>innerHeight-190)m.scrollIntoView({block:'center'})}
 /* I.S já em minúsculas */
-function locate(I,q){q=q.replace(/\s+/g,' ').trim().toLowerCase();let a=q?find(I,q):-1;if(a<0){q=q.replace(/[*_`~]/g,'').replace(/^["“'.…]+|["”'…]+$/g,'').trim();a=q?find(I,q):-1}return[a,q.length]}
+function locate(I,q){q=q.replace(/\s+/g,' ').trim().toLowerCase();let a=q?find(I,q):-1;if(a<0){q=q.replace(/[*`~]/g,'').replace(/(^|[^\p{L}\p{N}])_+|_+(?=[^\p{L}\p{N}]|$)/gu,'$1').replace(/^["“'.…]+|["”'…]+$/g,'').trim();a=q?find(I,q):-1}return[a,q.length]}
 function source(q){
   if(st.view!=='read')setView('read');paint();const I=index();I.S=I.S.toLowerCase();
   const[a,n]=locate(I,q);

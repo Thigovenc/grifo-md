@@ -1,8 +1,8 @@
 # Grifo
 
-Read, understand and highlight huge Markdown files.
+Explore anything into a well-researched Markdown file, then read, understand and highlight it.
 
-So much arrives as `.md` now: AI answers, specs, plans, architecture docs. Grifo turns that file into a page that is pleasant to read, with a summary that links back to the text, a mind map, a hand-drawn system diagram for technical documents with animated flows, a presentation mode, side-by-side comparison of versions, highlights and export to PDF or Word. It works as a skill for Claude and as a single HTML file that opens offline in any browser.
+Grifo has two modes. **Explore** investigates a repository, a website, a product, a process or any subject and writes a complete `.md` report: the answer first, the parts and how they connect, step-by-step flows, a source for every claim and the questions it could not answer. **Read** turns any `.md` (from Grifo or anywhere else: AI answers, specs, plans, architecture docs) into a page that is pleasant to read, with a summary that links back to the text, a mind map, a hand-drawn system diagram for technical documents with animated flows, a presentation mode, side-by-side comparison of versions, highlights and export to PDF or Word. It works as a skill for Claude and as a single HTML file that opens offline in any browser.
 
 *Grifo* is Portuguese for both "highlight" and "griffin". The interface is in English and Portuguese: it follows your browser's language, and the **EN/PT** button switches it. Your documents are never translated.
 
@@ -10,7 +10,25 @@ So much arrives as `.md` now: AI answers, specs, plans, architecture docs. Grifo
 
 ![What's new: system overview by group, an animated request flow, the sequence view, the database diagram and presentation mode](docs/imagens/novidades.gif)
 
-## What it does
+## Explore: from a question to a good Markdown file
+
+Ask Claude to "document this repository", "explore this site and write an md" or "make a markdown report on how X works". Grifo follows a method drawn from how good researchers and documentation tools work:
+
+1. **Questions before searching.** It lists what three to five kinds of readers would ask (who uses it, who runs it, who pays, who regulates, who criticizes), the approach of Stanford's [STORM](https://storm-project.stanford.edu/research/storm/).
+2. **Outside in, broad to narrow.** For code, a bundled script inventories languages, dependencies, entry points, routes, infrastructure, database, API contracts, tests, environment variable names and git history. Then it reads the entry points, follows one or two real requests end to end and reads the tests. For the web and other subjects, it goes to primary sources first and records dates for anything that changes.
+3. **Outline, then writing.** Templates per kind of subject (software system, website or product, process, topic, comparison), inspired by [arc42](https://arc42.org/overview) and [Diátaxis](https://diataxis.fr/).
+4. **The bottom line up front, and honest about uncertainty.** A short answer under the title, a source next to every important claim, "(inferred: why)" and "(not confirmed)" where needed, and an "Open questions" section.
+5. **A check before delivery.** A bundled script flags a missing summary, skipped heading levels, empty sections, missing sources, vague wording and broken links.
+
+The file is written to read well in Grifo: headings become the outline and the mind map, `**Name:** description` items become map branches, numbered steps become animated flows, and real `docker-compose` or SQL blocks become diagrams. Two reports written this way are in `exemplos/`: [a code repository](exemplos/explorar-full-stack-fastapi-template.md) and [the coffee supply chain in Brazil](exemplos/explorar-cadeia-do-cafe.md).
+
+| | |
+|---|---|
+| ![The explored repository drawn as a system, with risks as sticky notes](docs/imagens/explorar-sistema.png) | ![Mind map of the coffee supply chain report](docs/imagens/explorar-mapa.png) |
+
+If you only asked to explore, you get the `.md` and an offer to open it in Grifo. Say "explore X and show me in Grifo" to get both.
+
+## Read: what the page does
 
 | | |
 |---|---|
@@ -50,7 +68,7 @@ You need a Claude account with code execution turned on. In **Settings > Capabil
    - If your sidebar shows **Customize**: **Customize > Skills > + > Create skill > Upload a skill**.
    - If your sidebar shows **Plugins**: **Plugins > Add > Upload plugin**.
 3. **Choose `grifo.zip`** and make sure the switch next to **grifo** is on.
-4. **Try it.** Start a new chat, attach a `.md` file and write "open this md with Grifo" or "make a mind map of this".
+4. **Try it.** Start a new chat and write "use Grifo to document how Pix works", or attach a `.md` file and write "open this md with Grifo".
 
 Use the `grifo.zip` linked above, not GitHub's **Code > Download ZIP**. That one contains the whole repository, and Claude will not recognize it as a skill.
 
@@ -102,17 +120,21 @@ The exception is the Claude features. They run only when you click them, and the
 - Documents, highlights and edits are saved only in the browser you used.
 - PDF export prints emoji in black and white and replaces scripts such as Japanese, Chinese and Arabic with "?". Word and HTML keep them.
 - Images hosted on other sites appear as links.
+- Explore mode can only reach what Claude can reach in your session: public web pages, files you attach, connected apps and repositories it can clone.
 
 ## Project layout
 
 ```
 skill/grifo/
-  SKILL.md                  instructions for Claude
+  SKILL.md                  picks the mode: explore or read
+  referencias/              instructions for each mode, and report templates
   assets/leitor.html        the reader: interface, mind map and export
   assets/bibliotecas/       bundled libraries
   assets/fontes-tela/       fonts for the interface
   assets/fontes-pdf.json    fonts for PDF export
   scripts/montar.py         builds a page from your documents
+  scripts/inventario.py     inventories a code repository (explore mode)
+  scripts/conferir.py       checks a written report (explore mode)
   licencas/                 licenses of the bundled libraries and fonts
 dist/grifo.zip              the skill, ready to upload
 docs/index.html             ready-to-use page
