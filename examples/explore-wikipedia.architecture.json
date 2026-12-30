@@ -1,0 +1,332 @@
+{
+ "groups": [
+  {
+   "id": "borda",
+   "name": "Edge (cache sites)"
+  },
+  {
+   "id": "nucleo",
+   "name": "Core (Ashburn and Carrollton)"
+  },
+  {
+   "id": "comunidade",
+   "name": "Community"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "leitor",
+   "name": "Reader",
+   "type": "client",
+   "tech": "browser or app",
+   "desc": "Reads with no account and no ads.",
+   "trecho": "The reader's browser asks Wikimedia's DNS"
+  },
+  {
+   "id": "editor",
+   "name": "Volunteer editor",
+   "type": "client",
+   "tech": "registered account",
+   "desc": "Writes and reviews the articles.",
+   "trecho": "write and review the articles, without pay"
+  },
+  {
+   "id": "dns",
+   "name": "Geographic DNS",
+   "type": "gateway",
+   "tech": "gdnsd",
+   "desc": "Sends each reader to the nearest cache site.",
+   "trecho": "the geographic DNS, which sends each reader to the nearest data center",
+   "group": "borda"
+  },
+  {
+   "id": "lvs",
+   "name": "Load balancer",
+   "type": "gateway",
+   "tech": "LVS and PyBal",
+   "desc": "Spreads requests across the cache servers.",
+   "trecho": "load balancing and the monitoring",
+   "group": "borda"
+  },
+  {
+   "id": "varnish",
+   "name": "In-memory cache",
+   "type": "cache",
+   "tech": "ATS (TLS) + Varnish",
+   "desc": "Keeps pages for seconds to absorb spikes.",
+   "trecho": "an in-memory Varnish cache",
+   "group": "borda"
+  },
+  {
+   "id": "ats",
+   "name": "Disk cache",
+   "type": "cache",
+   "tech": "Apache Traffic Server",
+   "desc": "Keeps pages for up to 24 hours.",
+   "trecho": "a second cache, on disk",
+   "group": "borda"
+  },
+  {
+   "id": "mediawiki",
+   "name": "MediaWiki",
+   "type": "service",
+   "tech": "PHP and JavaScript",
+   "desc": "Builds page HTML and saves edits.",
+   "trecho": "Wikipedia's software, about 70% PHP",
+   "group": "nucleo"
+  },
+  {
+   "id": "parser",
+   "name": "Parser cache",
+   "type": "cache",
+   "tech": "22 days",
+   "desc": "Text already converted to HTML.",
+   "trecho": "the parser cache (text already converted, kept for 22 days)",
+   "group": "nucleo"
+  },
+  {
+   "id": "memcached",
+   "name": "Memcached",
+   "type": "cache",
+   "tech": "",
+   "desc": "Results of queries and computations.",
+   "trecho": "keeps the results of queries and computations so they are not repeated",
+   "group": "nucleo"
+  },
+  {
+   "id": "mariadb",
+   "name": "MariaDB",
+   "type": "database",
+   "tech": "replicated clusters",
+   "desc": "Pages, revisions and accounts.",
+   "trecho": "holds the structured data since 2013",
+   "group": "nucleo"
+  },
+  {
+   "id": "busca",
+   "name": "Search",
+   "type": "service",
+   "tech": "OpenSearch (CirrusSearch)",
+   "desc": "Full-text search.",
+   "trecho": "full-text search",
+   "group": "nucleo"
+  },
+  {
+   "id": "swift",
+   "name": "Files",
+   "type": "storage",
+   "tech": "Swift",
+   "desc": "Images and other files.",
+   "trecho": "file storage, such as images",
+   "group": "nucleo"
+  },
+  {
+   "id": "patrulha",
+   "name": "Patrollers",
+   "type": "worker",
+   "tech": "recent changes",
+   "desc": "Check edits as soon as they come in.",
+   "trecho": "review recent changes and revert vandalism",
+   "group": "comunidade"
+  },
+  {
+   "id": "cluebot",
+   "name": "ClueBot NG",
+   "type": "worker",
+   "tech": "neural network",
+   "desc": "Reverts likely vandalism on its own.",
+   "trecho": "the bot ClueBot NG gives each edit a probability",
+   "group": "comunidade"
+  },
+  {
+   "id": "enterprise",
+   "name": "Wikimedia Enterprise",
+   "type": "service",
+   "tech": "paid API",
+   "desc": "High-volume access for companies and AI.",
+   "trecho": "a paid API for those who use the content in high volume",
+   "group": "nucleo"
+  },
+  {
+   "id": "empresas",
+   "name": "AI and search companies",
+   "type": "external",
+   "tech": "Google, Amazon, Meta...",
+   "desc": "Wikimedia Enterprise customers.",
+   "trecho": "companies that pay for high-volume access"
+  }
+ ],
+ "edges": [
+  {
+   "from": "leitor",
+   "to": "dns",
+   "label": "where?"
+  },
+  {
+   "from": "leitor",
+   "to": "lvs",
+   "label": "HTTPS"
+  },
+  {
+   "from": "lvs",
+   "to": "varnish",
+   "label": "request"
+  },
+  {
+   "from": "varnish",
+   "to": "ats",
+   "label": "on a miss"
+  },
+  {
+   "from": "ats",
+   "to": "mediawiki",
+   "label": "on a miss"
+  },
+  {
+   "from": "editor",
+   "to": "lvs",
+   "label": "save edit"
+  },
+  {
+   "from": "mediawiki",
+   "to": "parser",
+   "label": "ready HTML"
+  },
+  {
+   "from": "mediawiki",
+   "to": "memcached",
+   "label": "queries"
+  },
+  {
+   "from": "mediawiki",
+   "to": "mariadb",
+   "label": "reads and writes"
+  },
+  {
+   "from": "mediawiki",
+   "to": "busca",
+   "label": "indexes"
+  },
+  {
+   "from": "ats",
+   "to": "swift",
+   "label": "images"
+  },
+  {
+   "from": "patrulha",
+   "to": "mediawiki",
+   "label": "reverts"
+  },
+  {
+   "from": "cluebot",
+   "to": "mediawiki",
+   "label": "reverts"
+  },
+  {
+   "from": "empresas",
+   "to": "enterprise",
+   "label": "API"
+  }
+ ],
+ "notes": [
+  {
+   "text": "Human visits fell 8% in 2025",
+   "near": "leitor",
+   "trecho": "human visits came out 8% lower than in 2024"
+  },
+  {
+   "text": "Bots that imitate people overload the infrastructure",
+   "near": "lvs",
+   "trecho": "Bots that imitate people overload the infrastructure"
+  },
+  {
+   "text": "Cache design comes from a 2022 document",
+   "near": "ats",
+   "trecho": "Is the cache architecture still the one described in 2022?"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Reading a page",
+   "steps": [
+    {
+     "from": "leitor",
+     "to": "dns",
+     "text": "DNS points to the nearest cache site.",
+     "trecho": "the geographic DNS points to the nearest cache site"
+    },
+    {
+     "from": "leitor",
+     "to": "lvs",
+     "text": "The load balancer receives the request.",
+     "trecho": "A load balancer (LVS) receives the request"
+    },
+    {
+     "from": "lvs",
+     "to": "varnish",
+     "text": "ATS opens the secure connection and Varnish looks for the page in memory.",
+     "trecho": "Apache Traffic Server opens the secure connection"
+    },
+    {
+     "from": "varnish",
+     "to": "ats",
+     "text": "On a miss, it goes to the disk cache, which keeps pages up to 24 hours.",
+     "trecho": "If Varnish does not have the page, it goes to a second cache"
+    },
+    {
+     "from": "ats",
+     "to": "mediawiki",
+     "text": "Only when no cache has it does the request reach MediaWiki in the core.",
+     "trecho": "Only when no cache has the page"
+    },
+    {
+     "from": "mediawiki",
+     "to": "parser",
+     "text": "MediaWiki uses the already converted text from the parser cache.",
+     "trecho": "uses the parser cache"
+    },
+    {
+     "from": "mediawiki",
+     "to": "mariadb",
+     "text": "If needed, it fetches the revision from MariaDB.",
+     "trecho": "if needed, the MariaDB database"
+    }
+   ]
+  },
+  {
+   "name": "Publishing and watching an edit",
+   "steps": [
+    {
+     "from": "editor",
+     "to": "lvs",
+     "text": "The editor changes the text and saves.",
+     "trecho": "The editor opens the page, changes the text and saves"
+    },
+    {
+     "from": "mediawiki",
+     "to": "mariadb",
+     "text": "MediaWiki writes the new version, without deleting the earlier ones.",
+     "trecho": "MediaWiki writes the new version to the MariaDB database"
+    },
+    {
+     "from": "mediawiki",
+     "to": "varnish",
+     "text": "The caches drop the old version of the page.",
+     "trecho": "MediaWiki tells the caches to drop the old version"
+    },
+    {
+     "from": "patrulha",
+     "to": "mediawiki",
+     "text": "Patrollers check the edit in recent changes.",
+     "trecho": "volunteer patrollers check what came in"
+    },
+    {
+     "from": "cluebot",
+     "to": "mediawiki",
+     "text": "ClueBot NG reverts on its own what looks like vandalism.",
+     "trecho": "reverts on its own the ones above the threshold"
+    }
+   ]
+  }
+ ]
+}

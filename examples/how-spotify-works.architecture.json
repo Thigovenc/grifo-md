@@ -1,0 +1,384 @@
+{
+ "nodes": [
+  {
+   "id": "app",
+   "name": "Spotify apps",
+   "type": "client",
+   "tech": "phone, desktop, web, TV",
+   "desc": "Ask the backend for control, download audio from the CDNs and send events.",
+   "trecho": "phone, desktop, web, TV and car"
+  },
+  {
+   "id": "envoy",
+   "name": "gRPC edge",
+   "type": "gateway",
+   "tech": "Envoy",
+   "desc": "Entry point for gRPC calls to the services.",
+   "trecho": "started using Envoy instead of home-grown solutions",
+   "group": "backend"
+  },
+  {
+   "id": "servicos",
+   "name": "Microservices",
+   "type": "service",
+   "tech": "Java, Apollo",
+   "desc": "More than a thousand services, each owned by a squad, on Kubernetes.",
+   "trecho": "spread over more than a thousand microservices",
+   "group": "backend",
+   "owner": "one squad per service"
+  },
+  {
+   "id": "contas",
+   "name": "Account service",
+   "type": "service",
+   "tech": "REST",
+   "desc": "Users and subscriptions.",
+   "trecho": "stores users and subscriptions",
+   "group": "backend"
+  },
+  {
+   "id": "playlists",
+   "name": "Playlist service",
+   "type": "service",
+   "tech": "",
+   "desc": "Each user's playlists.",
+   "trecho": "stores each user's playlists",
+   "group": "backend"
+  },
+  {
+   "id": "ups",
+   "name": "Personalization (UPS)",
+   "type": "service",
+   "tech": "",
+   "desc": "Each user's taste profile.",
+   "trecho": "stores each user's taste profile",
+   "group": "backend"
+  },
+  {
+   "id": "padlock",
+   "name": "Padlock",
+   "type": "service",
+   "tech": "",
+   "desc": "Per-user keys to encrypt personal data.",
+   "trecho": "key management service that stores the keychains of all users",
+   "group": "backend"
+  },
+  {
+   "id": "cassandra",
+   "name": "Cassandra",
+   "type": "database",
+   "tech": "100+ clusters",
+   "desc": "Accounts, playlists and personalization.",
+   "trecho": "more than 100 Cassandra clusters in production",
+   "group": "armazenamento"
+  },
+  {
+   "id": "bigtable",
+   "name": "Bigtable",
+   "type": "database",
+   "tech": "",
+   "desc": "Used by services and between Dataflow jobs.",
+   "trecho": "intermediate storage between Dataflow jobs",
+   "group": "dados"
+  },
+  {
+   "id": "cdn",
+   "name": "Audio CDN",
+   "type": "external",
+   "tech": "Akamai, AWS, Fastly",
+   "desc": "Delivers audio files close to the user.",
+   "trecho": "with Akamai and AWS for critical content",
+   "group": "audio"
+  },
+  {
+   "id": "pubsub",
+   "name": "Cloud Pub/Sub",
+   "type": "queue",
+   "tech": "one topic per event",
+   "desc": "Receives all events. Replaced Kafka.",
+   "trecho": "all events are published to Cloud Pub/Sub",
+   "group": "dados"
+  },
+  {
+   "id": "etl",
+   "name": "Event ETL",
+   "type": "worker",
+   "tech": "",
+   "desc": "Groups by hour, removes duplicates and writes.",
+   "trecho": "groups them in hourly batches, removes duplicates and delivers them to Cloud Storage",
+   "group": "dados"
+  },
+  {
+   "id": "gcs",
+   "name": "Cloud Storage",
+   "type": "storage",
+   "tech": "",
+   "desc": "Events in hourly batches.",
+   "trecho": "stores events in hourly batches",
+   "group": "dados"
+  },
+  {
+   "id": "scio",
+   "name": "Data pipelines",
+   "type": "worker",
+   "tech": "Scio on Dataflow",
+   "desc": "Recommendations, reports and Wrapped.",
+   "trecho": "most data pipelines are written in Scio",
+   "group": "dados"
+  },
+  {
+   "id": "bigquery",
+   "name": "BigQuery",
+   "type": "database",
+   "tech": "",
+   "desc": "Queries by analysts and data scientists.",
+   "trecho": "where analysts and data scientists query the events",
+   "group": "dados"
+  },
+  {
+   "id": "gke",
+   "name": "Kubernetes on GKE",
+   "type": "service",
+   "tech": "~40 clusters",
+   "desc": "Runs the backend and web services.",
+   "trecho": "about 40 multi-tenant GKE clusters",
+   "group": "plataforma"
+  },
+  {
+   "id": "helios",
+   "name": "Helios",
+   "type": "service",
+   "tech": "old orchestrator",
+   "desc": "In-house orchestrator being replaced by Kubernetes.",
+   "trecho": "Some services still run on Helios, the old orchestrator",
+   "group": "plataforma",
+   "status": "deprecated"
+  }
+ ],
+ "edges": [
+  {
+   "from": "app",
+   "to": "envoy",
+   "label": "gRPC"
+  },
+  {
+   "from": "app",
+   "to": "cdn",
+   "label": "audio pieces"
+  },
+  {
+   "from": "app",
+   "to": "pubsub",
+   "label": "play, pause, skip",
+   "async": true
+  },
+  {
+   "from": "envoy",
+   "to": "servicos",
+   "label": "gRPC"
+  },
+  {
+   "from": "servicos",
+   "to": "contas",
+   "label": "gRPC"
+  },
+  {
+   "from": "servicos",
+   "to": "playlists",
+   "label": "gRPC"
+  },
+  {
+   "from": "servicos",
+   "to": "ups",
+   "label": "gRPC"
+  },
+  {
+   "from": "contas",
+   "to": "padlock",
+   "label": "keys"
+  },
+  {
+   "from": "contas",
+   "to": "cassandra",
+   "label": "reads and writes"
+  },
+  {
+   "from": "playlists",
+   "to": "cassandra",
+   "label": "reads and writes"
+  },
+  {
+   "from": "ups",
+   "to": "cassandra",
+   "label": "reads"
+  },
+  {
+   "from": "pubsub",
+   "to": "etl",
+   "label": "consumes",
+   "async": true
+  },
+  {
+   "from": "etl",
+   "to": "gcs",
+   "label": "hourly batches"
+  },
+  {
+   "from": "gcs",
+   "to": "scio",
+   "label": "reads events"
+  },
+  {
+   "from": "scio",
+   "to": "bigtable",
+   "label": "writes"
+  },
+  {
+   "from": "scio",
+   "to": "bigquery",
+   "label": "writes"
+  },
+  {
+   "from": "ups",
+   "to": "bigtable",
+   "label": "reads recommendations"
+  },
+  {
+   "from": "gke",
+   "to": "servicos",
+   "label": "runs"
+  },
+  {
+   "from": "helios",
+   "to": "servicos",
+   "label": "runs (some)"
+  }
+ ],
+ "notes": [
+  {
+   "text": "More than 100 billion events a day",
+   "near": "pubsub",
+   "trecho": "There are more than 100 billion a day"
+  },
+  {
+   "text": "Service ownership depends on Backstage being current",
+   "near": "servicos",
+   "trecho": "depends on Backstage always being up to date"
+  },
+  {
+   "text": "Audio does not go through the backend",
+   "near": "cdn",
+   "trecho": "the app downloads pieces of them straight from the edge"
+  },
+  {
+   "text": "Search and the metadata catalog are not in public posts",
+   "trecho": "public posts do not explain how search works"
+  }
+ ],
+ "groups": [
+  {
+   "id": "backend",
+   "name": "Service backend"
+  },
+  {
+   "id": "audio",
+   "name": "Audio delivery"
+  },
+  {
+   "id": "armazenamento",
+   "name": "Storage"
+  },
+  {
+   "id": "dados",
+   "name": "Events and data"
+  },
+  {
+   "id": "plataforma",
+   "name": "Platform"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Pressing play",
+   "steps": [
+    {
+     "from": "app",
+     "to": "envoy",
+     "text": "The app asks the backend for the track data.",
+     "trecho": "The app asks the backend for the track data"
+    },
+    {
+     "from": "envoy",
+     "to": "servicos",
+     "text": "The microservices return metadata, permissions and where the file is.",
+     "trecho": "metadata, permissions and where the file is"
+    },
+    {
+     "from": "app",
+     "to": "cdn",
+     "text": "The app downloads the first pieces of the file straight from the nearest CDN.",
+     "trecho": "The app downloads the first pieces of the file straight from the nearest CDN"
+    },
+    {
+     "from": "app",
+     "to": "envoy",
+     "text": "The key to decrypt the audio comes through an authenticated flow with the backend.",
+     "trecho": "The key to decrypt the audio comes through an authenticated flow"
+    },
+    {
+     "from": "app",
+     "to": "pubsub",
+     "text": "Every play, pause and skip becomes an event in Cloud Pub/Sub.",
+     "trecho": "Every play, pause and skip becomes an event sent to Cloud Pub/Sub"
+    }
+   ]
+  },
+  {
+   "name": "From click to recommendation",
+   "steps": [
+    {
+     "from": "app",
+     "to": "pubsub",
+     "text": "The event reaches the topic for its type in Cloud Pub/Sub.",
+     "trecho": "The event reaches the topic for its type in Cloud Pub/Sub"
+    },
+    {
+     "from": "pubsub",
+     "to": "etl",
+     "text": "The ETL consumes the events.",
+     "trecho": "consumes the events, groups them in hourly batches"
+    },
+    {
+     "from": "etl",
+     "to": "gcs",
+     "text": "It groups by hour, removes duplicates and writes to Cloud Storage.",
+     "trecho": "The ETL groups events by hour, removes duplicates and writes them to Cloud Storage"
+    },
+    {
+     "from": "gcs",
+     "to": "scio",
+     "text": "Scio pipelines read the batches and compute tastes and recommendations.",
+     "trecho": "Scio pipelines read these batches and compute tastes"
+    },
+    {
+     "from": "scio",
+     "to": "bigtable",
+     "text": "The results go to Bigtable and BigQuery.",
+     "trecho": "The results go to Bigtable and BigQuery"
+    },
+    {
+     "from": "ups",
+     "to": "bigtable",
+     "text": "The personalization service reads these results.",
+     "trecho": "Services such as personalization read these results"
+    },
+    {
+     "from": "ups",
+     "to": "app",
+     "text": "And returns the week's playlist to the app.",
+     "trecho": "return the week's playlist to the app"
+    }
+   ]
+  }
+ ]
+}

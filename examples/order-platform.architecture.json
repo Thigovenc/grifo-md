@@ -1,0 +1,253 @@
+{
+ "nodes": [
+  {
+   "id": "web",
+   "name": "Web app",
+   "type": "client",
+   "tech": "Next.js",
+   "desc": "Cart and order tracking.",
+   "trecho": "where the customer fills the cart and follows the order"
+  },
+  {
+   "id": "mobile",
+   "name": "Mobile app",
+   "type": "client",
+   "tech": "React Native",
+   "desc": "The same journey as the web app, for iOS and Android.",
+   "trecho": "the same journey as the web app, for iOS and Android"
+  },
+  {
+   "id": "gateway",
+   "name": "API Gateway",
+   "type": "gateway",
+   "tech": "Kong",
+   "desc": "Authenticates and forwards calls.",
+   "trecho": "authenticates and forwards calls to the internal services"
+  },
+  {
+   "id": "pedidos",
+   "name": "Order service",
+   "type": "service",
+   "tech": "Node.js",
+   "desc": "Creates orders, calls payments and publishes events.",
+   "trecho": "creates orders and writes them to PostgreSQL"
+  },
+  {
+   "id": "pagamentos",
+   "name": "Payment service",
+   "type": "service",
+   "tech": "Go",
+   "desc": "Charges the customer and returns the status.",
+   "trecho": "charges the customer through Stripe and returns the status"
+  },
+  {
+   "id": "postgres",
+   "name": "Order database",
+   "type": "database",
+   "tech": "PostgreSQL",
+   "desc": "Stores the orders.",
+   "trecho": "writes to PostgreSQL with this schema"
+  },
+  {
+   "id": "redis",
+   "name": "Redis",
+   "type": "cache",
+   "tech": "Redis",
+   "desc": "Sessions and catalog cache.",
+   "trecho": "stores sessions and the catalog cache"
+  },
+  {
+   "id": "kafka",
+   "name": "Kafka",
+   "type": "queue",
+   "tech": "Kafka",
+   "desc": "order.created and payment.approved events.",
+   "trecho": "receives the order.created event and the payment.approved event"
+  },
+  {
+   "id": "notificacoes",
+   "name": "Notification worker",
+   "type": "worker",
+   "tech": "",
+   "desc": "Consumes events and sends email.",
+   "trecho": "consumes the events and sends email through SendGrid"
+  },
+  {
+   "id": "fiscal",
+   "name": "Invoice worker",
+   "type": "worker",
+   "tech": "",
+   "desc": "Generates the invoice PDF. No owner today.",
+   "trecho": "generates the invoice as a PDF and stores it in S3"
+  },
+  {
+   "id": "s3",
+   "name": "S3",
+   "type": "storage",
+   "tech": "S3",
+   "desc": "Stores the invoices.",
+   "trecho": "stores it in S3"
+  },
+  {
+   "id": "stripe",
+   "name": "Stripe",
+   "type": "external",
+   "tech": "",
+   "desc": "Processes the charges.",
+   "trecho": "charges the customer through Stripe"
+  },
+  {
+   "id": "sendgrid",
+   "name": "SendGrid",
+   "type": "external",
+   "tech": "",
+   "desc": "Sends the emails.",
+   "trecho": "sends email through SendGrid"
+  },
+  {
+   "id": "adquirente",
+   "name": "Own acquirer",
+   "type": "external",
+   "tech": "under study",
+   "desc": "May replace Stripe to lower the fee per transaction.",
+   "trecho": "Replace Stripe with our own acquirer",
+   "status": "future"
+  }
+ ],
+ "edges": [
+  {
+   "from": "web",
+   "to": "gateway",
+   "label": "POST /orders"
+  },
+  {
+   "from": "mobile",
+   "to": "gateway",
+   "label": "POST /orders"
+  },
+  {
+   "from": "gateway",
+   "to": "pedidos",
+   "label": "REST"
+  },
+  {
+   "from": "pedidos",
+   "to": "pagamentos",
+   "label": "gRPC"
+  },
+  {
+   "from": "pedidos",
+   "to": "postgres",
+   "label": "writes"
+  },
+  {
+   "from": "pedidos",
+   "to": "redis",
+   "label": "sessions"
+  },
+  {
+   "from": "pedidos",
+   "to": "kafka",
+   "label": "order.created",
+   "async": true
+  },
+  {
+   "from": "pagamentos",
+   "to": "stripe",
+   "label": "charge"
+  },
+  {
+   "from": "kafka",
+   "to": "notificacoes",
+   "label": "consumes",
+   "async": true
+  },
+  {
+   "from": "kafka",
+   "to": "fiscal",
+   "label": "consumes",
+   "async": true
+  },
+  {
+   "from": "notificacoes",
+   "to": "sendgrid",
+   "label": "email"
+  },
+  {
+   "from": "fiscal",
+   "to": "s3",
+   "label": "PDF"
+  },
+  {
+   "from": "pagamentos",
+   "to": "adquirente",
+   "label": "charge"
+  }
+ ],
+ "notes": [
+  {
+   "text": "Checkout stops if payments goes down",
+   "near": "pagamentos",
+   "trecho": "If payments goes down, checkout stops"
+  },
+  {
+   "text": "Invoice worker has no owner",
+   "near": "fiscal",
+   "trecho": "Nobody owns the invoice worker today"
+  },
+  {
+   "text": "Replacing Stripe with our own acquirer is under study",
+   "near": "stripe",
+   "trecho": "Replace Stripe with our own acquirer"
+  }
+ ],
+ "flows": [
+  {
+   "name": "How an order flows",
+   "steps": [
+    {
+     "from": "web",
+     "to": "gateway",
+     "text": "The app calls POST /orders on the gateway.",
+     "trecho": "The app calls POST /orders on the gateway"
+    },
+    {
+     "from": "gateway",
+     "to": "pedidos",
+     "text": "The gateway forwards the call to the order service.",
+     "trecho": "The gateway forwards the call to the order service"
+    },
+    {
+     "from": "pedidos",
+     "to": "pagamentos",
+     "text": "The order service calls the payment service over gRPC.",
+     "trecho": "The order service calls the payment service over gRPC"
+    },
+    {
+     "from": "pagamentos",
+     "to": "stripe",
+     "text": "Payments charges the customer through Stripe and returns the status.",
+     "trecho": "charges the customer through Stripe and returns the status"
+    },
+    {
+     "from": "pedidos",
+     "to": "kafka",
+     "text": "Once the payment is approved, the order service publishes order.created to Kafka.",
+     "trecho": "the order service publishes order.created to Kafka"
+    },
+    {
+     "from": "kafka",
+     "to": "notificacoes",
+     "text": "The notification worker consumes the event.",
+     "trecho": "The notification worker and the invoice worker consume the event"
+    },
+    {
+     "from": "kafka",
+     "to": "fiscal",
+     "text": "The invoice worker also consumes it and generates the invoice.",
+     "trecho": "The notification worker and the invoice worker consume the event"
+    }
+   ]
+  }
+ ]
+}

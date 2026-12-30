@@ -1,0 +1,362 @@
+{
+ "groups": [
+  {
+   "id": "edge",
+   "name": "Customer edge"
+  },
+  {
+   "id": "core",
+   "name": "Core banking (one copy per shard)"
+  },
+  {
+   "id": "cards",
+   "name": "Card authorization (own data centers)"
+  },
+  {
+   "id": "platform",
+   "name": "Platform (AWS)"
+  },
+  {
+   "id": "data",
+   "name": "Data and AI"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "customer",
+   "name": "Customer",
+   "type": "client",
+   "tech": "phone",
+   "desc": "Uses one app for everything.",
+   "trecho": "The customer logs in to the app"
+  },
+  {
+   "id": "app",
+   "name": "Nubank app",
+   "type": "client",
+   "tech": "Flutter (Dart)",
+   "desc": "Android and iOS from one codebase; draws screens sent by the server.",
+   "trecho": "One codebase for Android and iOS",
+   "group": "edge"
+  },
+  {
+   "id": "screens",
+   "name": "Screen providers",
+   "type": "service",
+   "tech": "Clojure DSL, Catalyst",
+   "desc": "Each team's service returns its screens as JSON expressions.",
+   "trecho": "backend services, one per team",
+   "group": "edge"
+  },
+  {
+   "id": "routing",
+   "name": "Global routing",
+   "type": "service",
+   "tech": "Clojure",
+   "desc": "Maps a card or customer to its shard. The only part not sharded.",
+   "trecho": "the one part that is not sharded",
+   "group": "core"
+  },
+  {
+   "id": "services",
+   "name": "Microservices",
+   "type": "service",
+   "tech": "Clojure, Finagle",
+   "desc": "More than 4,000, hexagonal, mostly pure functions.",
+   "trecho": "more than 4,000 on Kubernetes in 2025",
+   "group": "core"
+  },
+  {
+   "id": "ledger",
+   "name": "Double-entry ledger",
+   "type": "service",
+   "tech": "Clojure",
+   "desc": "Turns purchases, payments and fees into debit and credit entries.",
+   "trecho": "every purchase, payment or fee becomes debit and credit entries",
+   "group": "core"
+  },
+  {
+   "id": "kafka",
+   "name": "Kafka",
+   "type": "queue",
+   "tech": "several clusters",
+   "desc": "Events between services: 72 billion a day.",
+   "trecho": "it carried 72 billion events a day",
+   "group": "core"
+  },
+  {
+   "id": "datomic",
+   "name": "Datomic",
+   "type": "database",
+   "tech": "transactors on Kubernetes",
+   "desc": "Main store; keeps the full history of facts.",
+   "trecho": "Each shard runs several Datomic transactors in Kubernetes",
+   "group": "core"
+  },
+  {
+   "id": "dynamo",
+   "name": "DynamoDB",
+   "type": "database",
+   "tech": "AWS",
+   "desc": "Used alongside Datomic.",
+   "trecho": "DynamoDB alongside Datomic",
+   "group": "core"
+  },
+  {
+   "id": "authorizer",
+   "name": "Card authorizer",
+   "type": "service",
+   "tech": "in-house",
+   "desc": "Approves or declines each card purchase, outside the cloud.",
+   "trecho": "Nubank built its own Mastercard authorizer",
+   "group": "cards"
+  },
+  {
+   "id": "cockroach",
+   "name": "CockroachDB",
+   "type": "database",
+   "tech": "on premises",
+   "desc": "Authorizer data since 2019; current state not public.",
+   "trecho": "In 2019 it moved to CockroachDB, run on premises",
+   "group": "cards"
+  },
+  {
+   "id": "k8s",
+   "name": "Kubernetes (EKS)",
+   "type": "worker",
+   "tech": "Tekton CI/CD",
+   "desc": "Runs the services; about one change in production per minute.",
+   "trecho": "it reached about one change in production per minute",
+   "group": "platform"
+  },
+  {
+   "id": "obs",
+   "name": "Monitoring",
+   "type": "worker",
+   "tech": "Prometheus, Thanos, Grafana",
+   "desc": "Metrics, dashboards and logs.",
+   "trecho": "Metrics, dashboards and logs",
+   "group": "platform"
+  },
+  {
+   "id": "lake",
+   "name": "Data platform",
+   "type": "storage",
+   "tech": "S3, Spark, Databricks",
+   "desc": "Data copied out of the services for analysis; 60,000+ datasets.",
+   "trecho": "More than 60,000 datasets receive contributions",
+   "group": "data"
+  },
+  {
+   "id": "nuformer",
+   "name": "nuFormer and AI agents",
+   "type": "worker",
+   "tech": "Transformers, LLMs",
+   "desc": "Credit, fraud, recommendations and customer support.",
+   "trecho": "a Transformer model trained on raw transaction sequences",
+   "group": "data"
+  },
+  {
+   "id": "networks",
+   "name": "Card networks",
+   "type": "external",
+   "tech": "Mastercard, Visa",
+   "desc": "Send each purchase from the shop's acquirer to Nubank.",
+   "trecho": "send each purchase from the shop's acquirer to Nubank"
+  },
+  {
+   "id": "spi",
+   "name": "Pix (SPI)",
+   "type": "external",
+   "tech": "Central Bank of Brazil",
+   "desc": "Settles transfers between institutions in real time.",
+   "trecho": "which settles transfers between institutions in real time"
+  }
+ ],
+ "edges": [
+  {
+   "from": "customer",
+   "to": "app",
+   "label": "taps"
+  },
+  {
+   "from": "app",
+   "to": "routing",
+   "label": "login"
+  },
+  {
+   "from": "app",
+   "to": "screens",
+   "label": "GET /api/screens"
+  },
+  {
+   "from": "screens",
+   "to": "services",
+   "label": "data"
+  },
+  {
+   "from": "networks",
+   "to": "authorizer",
+   "label": "authorization (TCP)"
+  },
+  {
+   "from": "authorizer",
+   "to": "cockroach",
+   "label": "state"
+  },
+  {
+   "from": "authorizer",
+   "to": "kafka",
+   "label": "purchase approved",
+   "async": true
+  },
+  {
+   "from": "kafka",
+   "to": "ledger",
+   "label": "purchase",
+   "async": true
+  },
+  {
+   "from": "ledger",
+   "to": "datomic",
+   "label": "entries"
+  },
+  {
+   "from": "ledger",
+   "to": "kafka",
+   "label": "new limit",
+   "async": true
+  },
+  {
+   "from": "services",
+   "to": "kafka",
+   "label": "events",
+   "async": true
+  },
+  {
+   "from": "services",
+   "to": "datomic",
+   "label": "facts"
+  },
+  {
+   "from": "services",
+   "to": "dynamo",
+   "label": ""
+  },
+  {
+   "from": "services",
+   "to": "spi",
+   "label": "Pix"
+  },
+  {
+   "from": "datomic",
+   "to": "lake",
+   "label": "ETL",
+   "async": true
+  },
+  {
+   "from": "lake",
+   "to": "nuformer",
+   "label": "training"
+  },
+  {
+   "from": "services",
+   "to": "k8s",
+   "label": "runs on"
+  },
+  {
+   "from": "services",
+   "to": "obs",
+   "label": "metrics"
+  }
+ ],
+ "notes": [
+  {
+   "text": "Purchase flow comes from a 2017 talk",
+   "near": "authorizer",
+   "trecho": "the purchase and shard flows come from a 2017 talk"
+  },
+  {
+   "text": "How Pix is wired inside is not public",
+   "near": "spi",
+   "trecho": "no public source describes the services between the app and SPI"
+  },
+  {
+   "text": "Almost all on one cloud provider",
+   "near": "k8s",
+   "trecho": "almost everything runs on one cloud provider"
+  }
+ ],
+ "flows": [
+  {
+   "name": "A card purchase",
+   "steps": [
+    {
+     "from": "networks",
+     "to": "authorizer",
+     "text": "The card network sends the authorization request to Nubank.",
+     "trecho": "which sends an authorization request to Nubank"
+    },
+    {
+     "from": "authorizer",
+     "to": "cockroach",
+     "text": "The authorizer approves or declines it in Nubank's own data center, next to its data.",
+     "trecho": "approves or declines it"
+    },
+    {
+     "from": "authorizer",
+     "to": "kafka",
+     "text": "The approved purchase goes to Kafka.",
+     "trecho": "The authorizer publishes the approved purchase to Kafka"
+    },
+    {
+     "from": "kafka",
+     "to": "ledger",
+     "text": "The ledger in the customer's shard picks it up.",
+     "trecho": "finds which shard the card's customer lives in"
+    },
+    {
+     "from": "ledger",
+     "to": "datomic",
+     "text": "It writes debit and credit entries in Datomic.",
+     "trecho": "writes the purchase as debit and credit entries in Datomic"
+    },
+    {
+     "from": "ledger",
+     "to": "kafka",
+     "text": "The new limit flows back to every authorizer, so the next purchase cannot overspend.",
+     "trecho": "so the next purchase cannot overspend"
+    }
+   ]
+  },
+  {
+   "name": "Opening a screen in the app",
+   "steps": [
+    {
+     "from": "customer",
+     "to": "app",
+     "text": "The customer taps something in the app.",
+     "trecho": "The customer taps something in the app"
+    },
+    {
+     "from": "app",
+     "to": "screens",
+     "text": "The app asks the team's screen provider for that screen.",
+     "trecho": "which asks a screen provider for that screen"
+    },
+    {
+     "from": "screens",
+     "to": "services",
+     "text": "The provider builds the screen with the Clojure DSL, using the services' data.",
+     "trecho": "builds the screen with the Clojure DSL"
+    },
+    {
+     "from": "screens",
+     "to": "app",
+     "text": "It returns JSON expressions; Catalyst turns them into Flutter widgets.",
+     "trecho": "evaluates the expressions into Flutter widgets"
+    }
+   ]
+  }
+ ]
+}

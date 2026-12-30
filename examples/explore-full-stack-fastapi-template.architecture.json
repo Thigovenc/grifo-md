@@ -1,0 +1,246 @@
+{
+ "groups": [
+  {
+   "id": "app",
+   "name": "Application"
+  },
+  {
+   "id": "dados",
+   "name": "Data and support"
+  },
+  {
+   "id": "entrega",
+   "name": "Infrastructure"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "navegador",
+   "name": "Browser",
+   "type": "client",
+   "tech": "React dashboard",
+   "desc": "Where the person uses the dashboard; keeps the token in localStorage.",
+   "trecho": "The browser talks to a single service, the backend"
+  },
+  {
+   "id": "traefik",
+   "name": "Traefik",
+   "type": "gateway",
+   "tech": "v3.7",
+   "desc": "Reverse proxy that terminates HTTPS when self-hosted.",
+   "trecho": "a reverse proxy that reads container labels in Docker",
+   "group": "entrega"
+  },
+  {
+   "id": "backend",
+   "name": "Backend",
+   "type": "service",
+   "tech": "FastAPI, Python 3.14",
+   "desc": "API under /api/v1 and the built dashboard at the root.",
+   "trecho": "exposes the API under `/api/v1` and serves the built frontend",
+   "group": "app"
+  },
+  {
+   "id": "postgres",
+   "name": "PostgreSQL",
+   "type": "database",
+   "tech": "18",
+   "desc": "user and item tables, created by Alembic migrations.",
+   "trecho": "the application database, accessed through SQLModel",
+   "group": "dados"
+  },
+  {
+   "id": "adminer",
+   "name": "Adminer",
+   "type": "service",
+   "tech": "",
+   "desc": "Web interface for the database, on a subdomain.",
+   "trecho": "a web interface to inspect the database",
+   "group": "dados"
+  },
+  {
+   "id": "smtp",
+   "name": "Email server",
+   "type": "external",
+   "tech": "SMTP",
+   "desc": "Sends password recovery emails.",
+   "trecho": "sends emails over SMTP"
+  },
+  {
+   "id": "mailpit",
+   "name": "Mailpit",
+   "type": "service",
+   "tech": "development only",
+   "desc": "Catches emails instead of delivering them.",
+   "trecho": "catches the emails sent, instead of delivering them",
+   "group": "dados"
+  },
+  {
+   "id": "sentry",
+   "name": "Sentry",
+   "type": "external",
+   "tech": "optional",
+   "desc": "Receives errors outside development.",
+   "trecho": "receives errors when `SENTRY_DSN` is set"
+  },
+  {
+   "id": "actions",
+   "name": "GitHub Actions",
+   "type": "worker",
+   "tech": "deploy.yml",
+   "desc": "Builds the frontend, migrates the database and publishes.",
+   "trecho": "triggers the `deploy.yml` workflow in GitHub Actions",
+   "group": "entrega"
+  },
+  {
+   "id": "cloud",
+   "name": "FastAPI Cloud",
+   "type": "external",
+   "tech": "Neon or Supabase",
+   "desc": "Default deployment target.",
+   "trecho": "the default deployment target, with the database on Neon or Supabase",
+   "group": "entrega"
+  }
+ ],
+ "edges": [
+  {
+   "from": "navegador",
+   "to": "traefik",
+   "label": "HTTPS"
+  },
+  {
+   "from": "traefik",
+   "to": "backend",
+   "label": "HTTP"
+  },
+  {
+   "from": "traefik",
+   "to": "adminer",
+   "label": "subdomain"
+  },
+  {
+   "from": "backend",
+   "to": "postgres",
+   "label": "SQLModel"
+  },
+  {
+   "from": "adminer",
+   "to": "postgres",
+   "label": "SQL"
+  },
+  {
+   "from": "backend",
+   "to": "smtp",
+   "label": "SMTP"
+  },
+  {
+   "from": "backend",
+   "to": "mailpit",
+   "label": "SMTP (dev)"
+  },
+  {
+   "from": "backend",
+   "to": "sentry",
+   "label": "errors",
+   "async": true
+  },
+  {
+   "from": "actions",
+   "to": "postgres",
+   "label": "migrations"
+  },
+  {
+   "from": "actions",
+   "to": "cloud",
+   "label": "fastapi deploy"
+  }
+ ],
+ "notes": [
+  {
+   "text": "Default changethis passwords in the committed .env",
+   "near": "backend",
+   "trecho": "holds three `changethis` values"
+  },
+  {
+   "text": "Database must accept connections from GitHub runners",
+   "near": "actions",
+   "trecho": "PostgreSQL must accept connections from GitHub's runners"
+  },
+  {
+   "text": "Public Adminer, protected only by the database password",
+   "near": "adminer",
+   "trecho": "protected only by the database password"
+  }
+ ],
+ "flows": [
+  {
+   "name": "Logging in to the dashboard",
+   "steps": [
+    {
+     "from": "navegador",
+     "to": "backend",
+     "text": "The dashboard sends email and password to POST /login/access-token.",
+     "trecho": "The dashboard sends email and password to the backend"
+    },
+    {
+     "from": "backend",
+     "to": "postgres",
+     "text": "The backend looks up the user by email.",
+     "trecho": "The backend looks up the user in PostgreSQL by email"
+    },
+    {
+     "from": "backend",
+     "to": "postgres",
+     "text": "It checks the password with Argon2 and, if needed, saves the new hash.",
+     "trecho": "The backend checks the password with Argon2"
+    },
+    {
+     "from": "backend",
+     "to": "navegador",
+     "text": "It returns a JWT valid for 8 days.",
+     "trecho": "The backend returns a JWT to the dashboard"
+    }
+   ]
+  },
+  {
+   "name": "Recovering a password",
+   "steps": [
+    {
+     "from": "navegador",
+     "to": "backend",
+     "text": "The dashboard asks for recovery for an email.",
+     "trecho": "The dashboard asks the backend for recovery"
+    },
+    {
+     "from": "backend",
+     "to": "smtp",
+     "text": "If the email exists, the backend sends the link with a 48-hour token.",
+     "trecho": "the backend creates a reset token and sends the link over SMTP"
+    },
+    {
+     "from": "navegador",
+     "to": "backend",
+     "text": "The person opens the link and sends the new password with the token.",
+     "trecho": "the dashboard sends the token and the new password to the backend"
+    }
+   ]
+  },
+  {
+   "name": "Publishing to FastAPI Cloud",
+   "steps": [
+    {
+     "from": "actions",
+     "to": "postgres",
+     "text": "The workflow applies the migrations and creates the first superuser.",
+     "trecho": "applies the Alembic migrations to PostgreSQL"
+    },
+    {
+     "from": "actions",
+     "to": "cloud",
+     "text": "The workflow publishes with fastapi deploy.",
+     "trecho": "The workflow publishes with `fastapi deploy`"
+    }
+   ]
+  }
+ ]
+}
